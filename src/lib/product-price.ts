@@ -12,7 +12,7 @@ export function formatEuro(cents: number) {
   return `€${(cents / 100).toFixed(2).replace(".", ",")}`;
 }
 // Game Retrô Ultra (/retro)
-export const retroPriceCents = 3990;
+export const retroPriceCents = 2990;
 export const retroOriginalPriceCents = 9990;
 export const retroDiscountPercent = Math.round(((retroOriginalPriceCents - retroPriceCents) / retroOriginalPriceCents) * 100);
 export function retroTotalCents(quantity: number) {
