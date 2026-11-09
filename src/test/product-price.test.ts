@@ -1,0 +1,15 @@
+import { describe, expect, it } from "vitest";
+import { productPriceCents, productTotalCents, installmentCents } from "@/lib/product-price";
+
+describe("Projector price", () => {
+  it("charges €29.90 per projector", () => {
+    expect(productPriceCents).toBe(2990);
+    expect(productTotalCents(1)).toBe(2990);
+    expect(productTotalCents(2)).toBe(5980);
+  });
+
+  it("splits the €29.90 total without losing cents", () => {
+    expect(installmentCents).toEqual([997, 997, 996]);
+    expect(installmentCents.reduce((total, cents) => total + cents, 0)).toBe(2990);
+  });
+});
