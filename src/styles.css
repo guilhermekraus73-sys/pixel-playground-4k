@@ -164,15 +164,17 @@
 @utility animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
 
 .theme-retro {
-  --background: oklch(0.14 0.01 20);
-  --foreground: oklch(0.97 0 0);
-  --card: oklch(0.19 0.02 20);
-  --card-foreground: oklch(0.97 0 0);
-  --primary: oklch(0.58 0.23 27);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.01 25);
+  --card: oklch(0.975 0.003 25);
+  --card-foreground: oklch(0.22 0.01 25);
+  --primary: oklch(0.54 0.22 27);
   --primary-foreground: oklch(1 0 0);
   --accent: oklch(0.86 0.17 90);
   --accent-foreground: oklch(0.15 0 0);
-  --muted: oklch(0.22 0.02 20);
-  --muted-foreground: oklch(0.75 0.02 20);
-  --border: oklch(0.32 0.05 25);
+  --muted: oklch(0.96 0.003 25);
+  --muted-foreground: oklch(0.48 0.01 25);
+  --border: oklch(0.9 0.007 25);
+  --input: var(--border);
+  --ring: var(--primary);
 }

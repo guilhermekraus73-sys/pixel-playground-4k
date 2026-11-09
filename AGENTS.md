@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Keep product amounts in the browser-safe `src/lib/product-price.ts` module in integer cents so displays and quantity totals stay consistent.
+- Use CDN asset pointers for uploaded product photos and preserve their proportions with object-contain so the full product remains visible.
