@@ -1,11 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { formatEuro, retroDiscountPercent, retroOriginalPriceCents, retroPriceCents, retroTotalCents } from "@/lib/product-price";
-import hero from "@/assets/retro-hero.jpg";
-import chip from "@/assets/retro-chip.jpg";
-import games from "@/assets/retro_games.jpg.asset.json";
-import consoles from "@/assets/retro_consoles.jpg.asset.json";
-import reviewsImg from "@/assets/retro_reviews.jpg.asset.json";
+import { Button } from "@/components/ui/button";
+import completeSet from "@/assets/retro_complete_set.png.asset.json";
+import boxControllers from "@/assets/retro_box_controllers.png.asset.json";
+import accessories from "@/assets/retro_accessories.png.asset.json";
+
+const productPhotos = [
+  { src: completeSet.url, alt: "Game Stick com dois comandos, caixa e acessórios" },
+  { src: boxControllers.url, alt: "Game Stick e dois comandos junto à embalagem" },
+  { src: accessories.url, alt: "Game Stick, comandos, recetor USB e cabos de ligação" },
+] as const;
 
 export const Route = createFileRoute("/retro")({
   head: () => ({
@@ -50,17 +55,19 @@ function useCountdown() {
 
 function Buy({ qty }: { qty: number }) {
   return (
-    <button
+    <Button
       onClick={() => alert(`Total: ${formatEuro(retroTotalCents(qty))}`)}
-      className="w-full animate-pulse rounded-xl bg-primary px-6 py-4 text-lg font-black uppercase tracking-wide text-primary-foreground shadow-[0_0_30px_var(--primary)] transition hover:scale-[1.02]"
+      className="h-auto w-full whitespace-normal rounded-lg px-4 py-4 text-base font-black uppercase sm:text-lg"
     >
       🎮 Comprar agora – {formatEuro(retroTotalCents(qty))}
-    </button>
+    </Button>
   );
 }
 
 function Retro() {
   const [qty, setQty] = useState(1);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const activePhoto = productPhotos[photoIndex] ?? productPhotos[0];
   const [h, m, s] = useCountdown();
   return (
     <div className="theme-retro min-h-screen bg-background text-foreground">
@@ -73,8 +80,14 @@ function Retro() {
 
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-2 md:items-center">
         <div className="relative">
-          <img src={hero} alt="Game Retrô Ultra com 2 comandos sem fios" width={1200} height={912} className="rounded-2xl border border-border shadow-[0_0_60px_-10px_var(--primary)]" />
-          <span className="absolute -top-3 left-3 rotate-[-6deg] rounded-full bg-primary px-4 py-2 text-lg font-black text-primary-foreground">+35 MIL JOGOS</span>
+          <img src={activePhoto.src} alt={activePhoto.alt} width={768} height={768} className="aspect-square w-full object-contain" />
+          <div className="mt-4 flex justify-center gap-3">
+            {productPhotos.map((photo, index) => (
+              <Button key={photo.src} variant="outline" onClick={() => setPhotoIndex(index)} aria-label={`Ver foto ${index + 1}: ${photo.alt}`} aria-pressed={photoIndex === index} className={`h-20 w-20 overflow-hidden rounded-lg p-1 hover:bg-background ${photoIndex === index ? "border-primary ring-1 ring-primary" : "border-border"}`}>
+                <img src={photo.src} alt="" className="h-full w-full object-contain" />
+              </Button>
+            ))}
+          </div>
         </div>
         <div className="space-y-5">
           <p className="text-sm font-bold uppercase text-primary">⭐⭐⭐⭐⭐ 4.9 · +2.000 vendidos</p>
@@ -92,9 +105,9 @@ function Retro() {
           <div className="flex items-center gap-3">
             <span className="font-bold">Quantidade:</span>
             <div className="flex items-center rounded-lg border border-border">
-              <button className="px-4 py-2 text-xl" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+              <Button variant="ghost" size="icon" aria-label="Diminuir quantidade" onClick={() => setQty(Math.max(1, qty - 1))}>−</Button>
               <span className="w-8 text-center font-bold">{qty}</span>
-              <button className="px-4 py-2 text-xl" onClick={() => setQty(qty + 1)}>+</button>
+              <Button variant="ghost" size="icon" aria-label="Aumentar quantidade" onClick={() => setQty(qty + 1)}>+</Button>
             </div>
           </div>
           <Buy qty={qty} />
@@ -116,7 +129,6 @@ function Retro() {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {gameList.map((g) => <span key={g} className="rounded-full border border-primary px-3 py-1 text-sm font-bold">{g}</span>)}
         </div>
-        <img src={games.url} alt="Jogos incluídos: Sonic, Crash, Mortal Kombat, Mario e mais" loading="lazy" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-border" />
         <p className="mt-6 text-center text-xl font-bold">Com toda a certeza, <span className="text-primary">tens aqui o teu jogo preferido!</span></p>
       </section>
 
@@ -126,15 +138,15 @@ function Retro() {
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {consoleList.map((c) => <span key={c} className="rounded-lg bg-primary px-3 py-1 text-sm font-black text-primary-foreground">{c}</span>)}
           </div>
-          <img src={consoles.url} alt="Consolas emuladas: PS1, N64, Mega Drive, Super Nintendo e mais" loading="lazy" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl bg-foreground p-2" />
+          <img src={boxControllers.url} alt="Consola Game Stick com dois comandos sem fios e embalagem" loading="lazy" width={500} height={481} className="mx-auto mt-8 w-full max-w-md object-contain" />
         </div>
       </section>
 
-      <section className="relative overflow-hidden">
-        <img src={chip} alt="Novo processador" loading="lazy" width={1200} height={704} className="h-80 w-full object-cover opacity-60 md:h-[28rem]" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-          <h2 className="text-4xl font-black uppercase md:text-5xl">Sem travamentos<br />e sem atrasos!</h2>
-          <p className="mt-3 text-xl">Novo processador com <b className="text-accent">10x mais desempenho</b></p>
+      <section className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-12 md:grid-cols-2">
+        <img src={accessories.url} alt="Conjunto Game Stick com dois comandos, recetor e cabos" loading="lazy" width={768} height={768} className="aspect-square w-full object-contain" />
+        <div>
+          <h2 className="text-3xl font-black uppercase">Liga à TV.<br /><span className="text-primary">E começa a jogar!</span></h2>
+          <p className="mt-4 text-lg text-muted-foreground">Um aparelho compacto, dois comandos sem fios e os acessórios de ligação. Os teus clássicos favoritos, prontos para uma tarde de jogos em casa.</p>
         </div>
       </section>
 
@@ -145,7 +157,6 @@ function Retro() {
 
       <section className="mx-auto max-w-5xl px-4 py-14">
         <h2 className="text-center text-4xl font-black uppercase">Vê quem <span className="bg-primary px-2 text-primary-foreground">comprou e aprovou!</span></h2>
-        <img src={reviewsImg.url} alt="Fotos de clientes" loading="lazy" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl" />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {reviews.map(([n, t]) => (
             <div key={n} className="rounded-2xl border border-border bg-card p-5">
