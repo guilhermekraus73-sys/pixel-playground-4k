@@ -13,9 +13,9 @@ const STREAM = "https://cdn.shopify.com/s/files/1/0674/1288/5681/files/featured_
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Projetor 4K Gamer Smart X10 Plus com 2 Comandos | MimoLar" },
+      { title: "Projetor 4K Gamer Smart X10 Plus com 2 Comandos | Projetor 4K Gamer" },
       { name: "description", content: "Projetor 4K Android 11, WiFi 6, 2 comandos sem fio e +400 jogos. De €78 por €44. Portes grátis." },
-      { property: "og:title", content: "Projetor 4K Gamer Smart X10 Plus | MimoLar" },
+      { property: "og:title", content: "Projetor 4K Gamer Smart X10 Plus | Projetor 4K Gamer" },
       { property: "og:description", content: "Cinema e consola numa só caixa. De €78 por apenas €44." },
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -72,7 +72,7 @@ function Index() {
       </div>
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <span className="font-display text-2xl font-extrabold">Mimo<span className="text-primary">Lar</span></span>
+          <span className="font-display text-2xl font-extrabold">Projetor <span className="text-primary">4K Gamer</span></span>
           <span className="text-sm text-muted-foreground">🔒 Compra 100% segura</span>
         </div>
       </header>
@@ -152,6 +152,28 @@ function Index() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-3xl px-4 py-16">
+        <h2 className="font-display text-3xl font-extrabold">Descrição</h2>
+        <div className="mt-6 space-y-6 leading-relaxed">
+          <p className="rounded-xl bg-accent/10 p-4 font-bold text-accent">Apenas 120 unidades disponíveis a preço promocional; garante a tua enquanto ainda temos stock!</p>
+          <h3 className="font-display text-2xl font-bold">🎮 Transforma qualquer parede numa sala de jogos com o projetor 4K 🎮</h3>
+          <p>Queres levar a tua experiência de entretenimento a outro nível? Este projetor 4K, com comando sem fio e sistema Android 11, vai além dos filmes: transforma a tua sala num verdadeiro espaço de jogos, permite fazer projeções para reuniões e muito mais. Descobre porque é o dispositivo perfeito para a tua casa ou escritório:</p>
+          <img src={IMG[2]} alt="Projetor 4K" className="w-full rounded-2xl" />
+          <p><b>🔥 Ultra Alta Definição com decodificação 4K:</b> Aproveita os teus filmes, séries e jogos favoritos com uma qualidade impressionante! Graças à compatibilidade com 4K e à decodificação de vídeo em 1080P/720P, terás imagens nítidas e vibrantes. Vive cada detalhe no ecrã grande com imersão total.</p>
+          <img src={GIF} alt="Projetor em funcionamento" className="w-full rounded-2xl" />
+          <p><b>🎮 Comando sem fio intuitivo:</b> sem cabos, só diversão! O comando sem fio funciona no sistema "ligar e usar" (plug and play); basta ligar o USB e começar a jogar, sem sair do sofá. Além disso, protege a tua visão, evitando que precises de te aproximar do ecrã. Ideal para quem procura praticidade e conforto.</p>
+          <img src={IMG[3]} alt="Comandos sem fio" className="w-full rounded-2xl" />
+          <p><b>🔗 Ligação Bluetooth com um único clique:</b> com um simples toque, liga os teus dispositivos — seja telemóvel, tablet ou portátil — e transmite jogos, fotos ou documentos diretamente para o ecrã grande. E o melhor: a projeção flexível de 180° permite ajustar a imagem facilmente, na parede ou até no teto!</p>
+          <p><b>🎮 Comando sem fio com precisão milimétrica:</b> controlo preciso e confortável! O comando é sensível, não apresenta <i>drift</i> e tem botões de silicone para uma experiência silenciosa e suave. Os analógicos voltam ao centro com precisão, garantindo excelente jogabilidade em qualquer jogo.</p>
+          <p><b>📲 Sistema Android 11:</b> rápido, eficiente e familiar! Navega com facilidade e aproveita todas as vantagens de um sistema Android moderno, pensado para oferecer a melhor experiência.</p>
+          <p><b>📡 Bluetooth e WiFi 6:</b> streaming sem interrupções! Partilha os teus conteúdos favoritos sem cortes e com a melhor qualidade.</p>
+          <img src={STREAM} alt="Streaming" className="w-full rounded-2xl" />
+          <p><b>⚙️ Calibração automática:</b> esquece os ajustes manuais! O sistema garante que a projeção fica sempre perfeita.</p>
+          <p className="font-bold">🎯 Prepara-te para viver uma experiência audiovisual completa! Seja para jogos, filmes ou trabalho, este projetor é a escolha certa.</p>
+          <button onClick={buy} className="w-full rounded-xl bg-primary py-4 font-display text-lg font-extrabold text-primary-foreground shadow-glow">COMPRAR AGORA · €44,00</button>
+        </div>
+      </section>
+
       <section className="bg-card py-16">
         <div className="mx-auto max-w-4xl px-4">
           <h2 className="text-center font-display text-3xl font-extrabold">📦 O que vem na caixa</h2>
@@ -188,7 +210,7 @@ function Index() {
         </div>
       </section>
 
-      <footer className="border-t border-border py-8 pb-28 text-center text-sm text-muted-foreground md:pb-8">© 2026 MimoLar · Vendido e enviado pela MimoLar</footer>
+      <footer className="border-t border-border py-8 pb-28 text-center text-sm text-muted-foreground md:pb-8">© 2026 Projetor 4K Gamer · Vendido e enviado pela Projetor 4K Gamer</footer>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-card p-3 md:hidden">
         <button onClick={buy} className="w-full rounded-xl bg-primary py-3 font-display font-extrabold text-primary-foreground shadow-glow">COMPRAR AGORA · €44,00</button>
