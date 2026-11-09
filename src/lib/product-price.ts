@@ -11,7 +11,10 @@ export function productTotalCents(quantity: number) {
 export function formatEuro(cents: number) {
   return `€${(cents / 100).toFixed(2).replace(".", ",")}`;
 }
-// Game Retrô Ultra (/retro)
+export const projectorCheckoutUrl = (quantity: number) =>
+  `https://qqs5hg-h4.myshopify.com/cart/50252930089057:${quantity}?channel=buy_button`;
+
+// Game Retrô Ultra (/)
 export const retroPriceCents = 2990;
 export const retroOriginalPriceCents = 9990;
 export const retroDiscountPercent = Math.round(((retroOriginalPriceCents - retroPriceCents) / retroOriginalPriceCents) * 100);

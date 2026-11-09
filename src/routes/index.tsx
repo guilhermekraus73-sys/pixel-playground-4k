@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { formatEuro, retroDiscountPercent, retroOriginalPriceCents, retroPriceCents, retroTotalCents } from "@/lib/product-price";
+import { formatEuro, retroCheckoutUrl, retroDiscountPercent, retroOriginalPriceCents, retroPriceCents, retroTotalCents } from "@/lib/product-price";
 import { Button } from "@/components/ui/button";
 import completeSet from "@/assets/retro_complete_set.png.asset.json";
 import boxControllers from "@/assets/retro_box_controllers.png.asset.json";
