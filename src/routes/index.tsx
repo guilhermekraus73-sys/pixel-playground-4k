@@ -1,23 +1,198 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const IMG = [
+  "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238",
+  "https://mimolar.online/cdn/shop/files/171620251-1280-auto-d367819b8c5376172217265851465510-640-0_1024x.webp?v=1793143239",
+  "https://cdn.shopify.com/s/files/1/0674/1288/5681/files/D_NQ_NP_738251-MLB78667076565_082024-O.webp?v=1728908009",
+  "https://cdn.shopify.com/s/files/1/0674/1288/5681/files/D_NQ_NP_895231-MLB78421634410_082024-O.webp?v=1728908035",
+];
+const GIF = "https://cdn.shopify.com/s/files/1/0674/1288/5681/files/sonyprojetor61.gif?v=1728908606";
+const STREAM = "https://cdn.shopify.com/s/files/1/0674/1288/5681/files/featured_Dare_to_Stream_SR_v6.webp?v=1728908424";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Projetor 4K Gamer Smart X10 Plus com 2 Comandos | MimoLar" },
+      { name: "description", content: "Projetor 4K Android 11, WiFi 6, 2 comandos sem fio e +400 jogos. De €78 por €44. Portes grátis." },
+      { property: "og:title", content: "Projetor 4K Gamer Smart X10 Plus | MimoLar" },
+      { property: "og:description", content: "Cinema e consola numa só caixa. De €78 por apenas €44." },
+      { property: "og:type", content: "product" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: IMG[0] },
+      { name: "twitter:image", content: IMG[0] },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const features = [
+  ["🔥", "Decodificação 4K", "Imagens nítidas e vibrantes em 1080P/720P com compatibilidade 4K. Imersão total no ecrã gigante."],
+  ["🎮", "2 comandos sem fio", "Plug and play: liga o recetor USB e joga do sofá. Sem drift, botões de silicone silenciosos."],
+  ["📲", "Android 11", "Sistema rápido e familiar com as tuas apps de streaming favoritas."],
+  ["📡", "WiFi 6 + Bluetooth", "Streaming sem interrupções e ligação do telemóvel, tablet ou portátil com um toque."],
+  ["🔄", "Projeção 180°", "Projeta na parede ou até no teto. Encontra o ângulo perfeito em qualquer lugar."],
+  ["⚙️", "Calibração automática", "Esquece ajustes manuais: a imagem fica sempre perfeita."],
+];
+const box = ["1 Projetor 4K", "2 Comandos sem fio", "Cartão SD com +400 jogos (Nintendo, PS1, PS2, PSP e mais)", "1 Recetor USB", "1 Recetor 2.4G", "1 Manual"];
+const faqs = [
+  ["Quanto tempo demora a entrega?", "Enviamos em 24–48h. A entrega demora normalmente entre 7 e 12 dias úteis, com código de rastreio."],
+  ["Funciona sem internet?", "Sim. Os jogos do cartão SD e entradas HDMI/USB funcionam offline. Para streaming precisas de WiFi."],
+  ["Posso devolver?", "Sim, tens 30 dias para devolução caso não fiques satisfeito."],
+  ["Qual o tamanho máximo de imagem?", "Até cerca de 130 polegadas, dependendo da distância à parede."],
+];
+const reviews = [
+  ["Ricardo M.", "Os miúdos não largam! Os jogos retro são um sucesso e a imagem é muito boa à noite."],
+  ["Ana S.", "Chegou bem embalado, fácil de configurar. Uso para Netflix no teto do quarto 😍"],
+  ["João P.", "Pelo preço é imbatível. Os dois comandos funcionam perfeitamente."],
+];
+
+function useCountdown() {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const end = new Date(); end.setHours(23, 59, 59, 999);
+    const f = () => setT(Math.max(0, end.getTime() - Date.now()));
+    f(); const i = setInterval(f, 1000); return () => clearInterval(i);
+  }, []);
+  const s = Math.floor(t / 1000);
+  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0"));
+}
+
 function Index() {
+  const [img, setImg] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [open, setOpen] = useState<number | null>(0);
+  const [h, m, s] = useCountdown();
+  const buy = () => alert(`Adicionado: ${qty}x Projetor X10 Plus — total €${(44 * qty).toFixed(2).replace(".", ",")}`);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <div className="bg-primary py-2 text-center text-sm font-bold text-primary-foreground">
+        🚚 Portes grátis em compras acima de €20,00 · Devolução em 30 dias
+      </div>
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+          <span className="font-display text-2xl font-extrabold">Mimo<span className="text-primary">Lar</span></span>
+          <span className="text-sm text-muted-foreground">🔒 Compra 100% segura</span>
+        </div>
+      </header>
+
+      <section className="bg-hero">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-2">
+          <div>
+            <div className="overflow-hidden rounded-2xl border border-border bg-card">
+              <img src={IMG[img]} alt="Projetor 4K Gamer X10 Plus" className="aspect-square w-full object-contain" />
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-3">
+              {IMG.map((src, i) => (
+                <button key={src} onClick={() => setImg(i)} className={`overflow-hidden rounded-lg border-2 ${i === img ? "border-primary" : "border-border"}`}>
+                  <img src={src} alt="" className="aspect-square w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <p className="text-sm text-muted-foreground">Novo · <b className="text-foreground">2.824 vendidos</b> · ⭐ 4.9 (612 avaliações)</p>
+            <h1 className="font-display text-4xl font-extrabold leading-tight md:text-5xl">Projetor 4K Gamer Smart com 2 comandos <span className="text-primary">X10 Plus</span></h1>
+            <p className="text-muted-foreground">Cinema, consola retro e ecrã de trabalho — tudo numa só caixa. Transforma qualquer parede numa sala de jogos.</p>
+
+            <div className="rounded-2xl border border-border bg-card p-5">
+              <div className="flex items-end gap-3">
+                <span className="font-display text-5xl font-extrabold text-primary">€44,00</span>
+                <span className="pb-1 text-lg text-muted-foreground line-through">€78,00</span>
+                <span className="mb-1 rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground">-44%</span>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">ou em até 3x de <b className="text-foreground">€14,66</b> sem juros · poupas €34</p>
+              <div className="mt-4 rounded-xl bg-muted p-3 text-center text-sm">
+                ⏰ Oferta termina em <b className="font-display text-lg text-primary">{h}:{m}:{s}</b>
+              </div>
+              <div className="mt-3">
+                <div className="flex justify-between text-xs text-muted-foreground"><span>Apenas 120 unidades em promoção</span><span>restam 27</span></div>
+                <div className="mt-1 h-2 rounded-full bg-muted"><div className="h-2 w-[78%] rounded-full bg-accent" /></div>
+              </div>
+              <div className="mt-5 flex gap-3">
+                <div className="flex items-center rounded-xl border border-border">
+                  <button className="px-4 py-3 text-lg" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+                  <span className="w-6 text-center font-bold">{qty}</span>
+                  <button className="px-4 py-3 text-lg" onClick={() => setQty(qty + 1)}>+</button>
+                </div>
+                <button onClick={buy} className="flex-1 animate-pulse-soft rounded-xl bg-primary py-3 font-display text-lg font-extrabold text-primary-foreground shadow-glow transition hover:brightness-110">
+                  COMPRAR AGORA
+                </button>
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
+                <span>🚚 Portes grátis</span><span>🛡️ Garantia 12 meses</span><span>↩️ 30 dias devolução</span>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">Visa · Mastercard · American Express · MB Way · Multibanco · PayPal — os dados do teu cartão nunca são guardados.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="text-center font-display text-3xl font-extrabold md:text-4xl">Porque é o projetor perfeito para tua casa</h2>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(([e, t, d]) => (
+            <div key={t} className="rounded-2xl border border-border bg-card p-6 transition hover:border-primary">
+              <div className="text-3xl">{e}</div>
+              <h3 className="mt-3 font-display text-xl font-bold">{t}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 md:grid-cols-2">
+        <img src={GIF} alt="Projetor em funcionamento" className="w-full rounded-2xl border border-border" />
+        <div>
+          <h2 className="font-display text-3xl font-extrabold">+400 jogos clássicos incluídos 🕹️</h2>
+          <p className="mt-3 text-muted-foreground">Nintendo, PS1, PS2, PSP e muito mais no cartão SD. Liga, pega no comando e joga a dois — sem consola, sem cabos.</p>
+          <img src={STREAM} alt="Streaming" className="mt-6 w-full rounded-2xl" />
+        </div>
+      </section>
+
+      <section className="bg-card py-16">
+        <div className="mx-auto max-w-4xl px-4">
+          <h2 className="text-center font-display text-3xl font-extrabold">📦 O que vem na caixa</h2>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            {box.map((b) => <li key={b} className="rounded-xl bg-muted p-4">✅ {b}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="text-center font-display text-3xl font-extrabold">O que dizem os clientes ⭐⭐⭐⭐⭐</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {reviews.map(([n, r]) => (
+            <div key={n} className="rounded-2xl border border-border bg-card p-6">
+              <div className="text-primary">★★★★★</div>
+              <p className="mt-3">"{r}"</p>
+              <p className="mt-4 text-sm font-bold text-muted-foreground">{n} · Compra verificada</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 pb-16">
+        <h2 className="text-center font-display text-3xl font-extrabold">Perguntas frequentes</h2>
+        <div className="mt-8 space-y-3">
+          {faqs.map(([q, a], i) => (
+            <div key={q} className="rounded-xl border border-border bg-card">
+              <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full justify-between p-4 text-left font-bold">
+                {q}<span className="text-primary">{open === i ? "−" : "+"}</span>
+              </button>
+              {open === i && <p className="px-4 pb-4 text-sm text-muted-foreground">{a}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="border-t border-border py-8 pb-28 text-center text-sm text-muted-foreground md:pb-8">© 2026 MimoLar · Vendido e enviado pela MimoLar</footer>
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-card p-3 md:hidden">
+        <button onClick={buy} className="w-full rounded-xl bg-primary py-3 font-display font-extrabold text-primary-foreground shadow-glow">COMPRAR AGORA · €44,00</button>
+      </div>
     </div>
   );
 }
