@@ -21,3 +21,5 @@ export const retroDiscountPercent = Math.round(((retroOriginalPriceCents - retro
 export function retroTotalCents(quantity: number) {
   return retroPriceCents * quantity;
 }
+export const retroCheckoutUrl = (quantity: number) =>
+  `https://qqs5hg-h4.myshopify.com/cart/50253752172641:${quantity}?channel=buy_button`;

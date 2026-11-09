@@ -55,7 +55,7 @@ function useCountdown() {
 function Buy({ qty }: { qty: number }) {
   return (
     <Button
-      onClick={() => alert(`Total: ${formatEuro(retroTotalCents(qty))}`)}
+      onClick={() => { window.location.href = retroCheckoutUrl(qty); }}
       className="h-auto w-full whitespace-normal rounded-lg px-4 py-4 text-base font-black uppercase sm:text-lg"
     >
       🎮 Comprar agora – {formatEuro(retroTotalCents(qty))}
