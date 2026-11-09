@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { discountPercent, formatEuro, installmentCents, originalPriceCents, productPriceCents, productTotalCents, savingsCents } from "@/lib/product-price";
 
 const IMG = [
   "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238",
@@ -14,9 +15,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Projetor 4K Gamer Smart X10 Plus com 2 Comandos | Projetor 4K Gamer" },
-      { name: "description", content: "Projetor 4K Android 11, WiFi 6, 2 comandos sem fio e +400 jogos. De €78 por €44. Portes grátis." },
+      { name: "description", content: `Projetor 4K Android 11, WiFi 6, 2 comandos sem fio e +400 jogos. De ${formatEuro(originalPriceCents)} por ${formatEuro(productPriceCents)}. Portes grátis.` },
       { property: "og:title", content: "Projetor 4K Gamer Smart X10 Plus | Projetor 4K Gamer" },
-      { property: "og:description", content: "Cinema e consola numa só caixa. De €78 por apenas €44." },
+      { property: "og:description", content: `Cinema e consola numa só caixa. De ${formatEuro(originalPriceCents)} por apenas ${formatEuro(productPriceCents)}.` },
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: IMG[0] },
@@ -63,7 +64,7 @@ function Index() {
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState<number | null>(0);
   const [h, m, s] = useCountdown();
-  const buy = () => alert(`Adicionado: ${qty}x Projetor X10 Plus — total €${(44 * qty).toFixed(2).replace(".", ",")}`);
+  const buy = () => alert(`Adicionado: ${qty}x Projetor X10 Plus — total ${formatEuro(productTotalCents(qty))}`);
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
@@ -99,11 +100,11 @@ function Index() {
 
             <div className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-end gap-3">
-                <span className="font-display text-5xl font-extrabold text-primary">€44,00</span>
-                <span className="pb-1 text-lg text-muted-foreground line-through">€78,00</span>
-                <span className="mb-1 rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground">-44%</span>
+                <span className="font-display text-5xl font-extrabold text-primary">{formatEuro(productPriceCents)}</span>
+                <span className="pb-1 text-lg text-muted-foreground line-through">{formatEuro(originalPriceCents)}</span>
+                <span className="mb-1 rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground">-{discountPercent}%</span>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">ou em até 3x de <b className="text-foreground">€14,66</b> sem juros · poupas €34</p>
+              <p className="mt-1 text-sm text-muted-foreground">ou em 2x de <b className="text-foreground">{formatEuro(installmentCents[0])}</b> + 1x de <b className="text-foreground">{formatEuro(installmentCents[2])}</b> sem juros · poupas {formatEuro(savingsCents)}</p>
               <div className="mt-4 rounded-xl bg-muted p-3 text-center text-sm">
                 ⏰ Oferta termina em <b className="font-display text-lg text-primary">{h}:{m}:{s}</b>
               </div>
@@ -170,7 +171,7 @@ function Index() {
           <img src={STREAM} alt="Streaming" className="w-full rounded-2xl" />
           <p><b>⚙️ Calibração automática:</b> esquece os ajustes manuais! O sistema garante que a projeção fica sempre perfeita.</p>
           <p className="font-bold">🎯 Prepara-te para viver uma experiência audiovisual completa! Seja para jogos, filmes ou trabalho, este projetor é a escolha certa.</p>
-          <button onClick={buy} className="w-full rounded-xl bg-primary py-4 font-display text-lg font-extrabold text-primary-foreground shadow-glow">COMPRAR AGORA · €44,00</button>
+          <button onClick={buy} className="w-full rounded-xl bg-primary py-4 font-display text-lg font-extrabold text-primary-foreground shadow-glow">COMPRAR AGORA · {formatEuro(productPriceCents)}</button>
         </div>
       </section>
 
@@ -213,7 +214,7 @@ function Index() {
       <footer className="border-t border-border py-8 pb-28 text-center text-sm text-muted-foreground md:pb-8">© 2026 Projetor 4K Gamer · Vendido e enviado pela Projetor 4K Gamer</footer>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-card p-3 md:hidden">
-        <button onClick={buy} className="w-full rounded-xl bg-primary py-3 font-display font-extrabold text-primary-foreground shadow-glow">COMPRAR AGORA · €44,00</button>
+        <button onClick={buy} className="w-full rounded-xl bg-primary py-3 font-display font-extrabold text-primary-foreground shadow-glow">COMPRAR AGORA · {formatEuro(productPriceCents)}</button>
       </div>
     </div>
   );
