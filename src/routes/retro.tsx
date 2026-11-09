@@ -10,7 +10,7 @@ const productPhotos = [
   { src: completeSet.url, alt: "Game Stick com dois comandos, caixa e acessórios" },
   { src: boxControllers.url, alt: "Game Stick e dois comandos junto à embalagem" },
   { src: accessories.url, alt: "Game Stick, comandos, recetor USB e cabos de ligação" },
-];
+] as const;
 
 export const Route = createFileRoute("/retro")({
   head: () => ({
