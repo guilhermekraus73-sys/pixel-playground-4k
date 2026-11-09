@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Projetor 4K Gamer Smart X10 Plus com 2 Comandos | Projetor 4K Gamer" },
-      { name: "description", content: `Projetor 4K Android 11, WiFi 6, 2 comandos sem fio e +400 jogos. De ${formatEuro(originalPriceCents)} por ${formatEuro(productPriceCents)}. Portes grátis.` },
+      { name: "description", content: `Projetor 4K Android 11, WiFi 6, 2 comandos sem fio e +400 jogos. De ${formatEuro(originalPriceCents)} por ${formatEuro(productPriceCents)}. Envio grátis.` },
       { property: "og:title", content: "Projetor 4K Gamer Smart X10 Plus | Projetor 4K Gamer" },
       { property: "og:description", content: `Cinema e consola numa só caixa. De ${formatEuro(originalPriceCents)} por apenas ${formatEuro(productPriceCents)}.` },
       { property: "og:type", content: "product" },
@@ -69,7 +69,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <div className="bg-primary py-2 text-center text-sm font-bold text-primary-foreground">
-        🚚 Portes grátis em compras acima de €20,00 
+        🚚 Envio grátis em compras acima de €20,00 
 · Devolução em 30 dias
       </div>
       <header className="border-b border-border">
@@ -124,7 +124,7 @@ function Index() {
                 </button>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
-                <span>🚚 Portes grátis</span><span>🛡️ Garantia 12 meses</span><span>↩️ 30 dias devolução</span>
+                <span>🚚 Envio grátis</span><span>🛡️ Garantia 12 meses</span><span>↩️ 30 dias devolução</span>
               </div>
             </div>
           </div>
