@@ -126,7 +126,6 @@ function Index() {
                 <span>🚚 Portes grátis</span><span>🛡️ Garantia 12 meses</span><span>↩️ 30 dias devolução</span>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">Visa · Mastercard · American Express · MB Way · Multibanco · PayPal — os dados do teu cartão nunca são guardados.</p>
           </div>
         </div>
       </section>
