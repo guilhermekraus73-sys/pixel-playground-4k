@@ -11,7 +11,7 @@ const IMG = [
 const GIF = "https://cdn.shopify.com/s/files/1/0674/1288/5681/files/sonyprojetor61.gif?v=1728908606";
 const STREAM = "https://cdn.shopify.com/s/files/1/0674/1288/5681/files/featured_Dare_to_Stream_SR_v6.webp?v=1728908424";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/projetor")({
   head: () => ({
     meta: [
       { title: "Projetor 4K Gamer Smart X10 Plus com 2 Comandos | Projetor 4K Gamer" },

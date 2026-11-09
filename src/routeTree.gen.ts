@@ -10,43 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as RetroRouteImport } from './routes/retro'
+import { Route as ProjetorRouteImport } from './routes/projetor'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RetroRoute = RetroRouteImport.update({
-  id: '/retro',
-  path: '/retro',
+const ProjetorRoute = ProjetorRouteImport.update({
+  id: '/projetor',
+  path: '/projetor',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/retro': typeof RetroRoute
+  '/projetor': typeof ProjetorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/retro': typeof RetroRoute
+  '/projetor': typeof ProjetorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/retro': typeof RetroRoute
+  '/projetor': typeof ProjetorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/retro'
+  fullPaths: '/' | '/projetor'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/retro'
-  id: '__root__' | '/' | '/retro'
+  to: '/' | '/projetor'
+  id: '__root__' | '/' | '/projetor'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  RetroRoute: typeof RetroRoute
+  ProjetorRoute: typeof ProjetorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,11 +58,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/retro': {
-      id: '/retro'
-      path: '/retro'
-      fullPath: '/retro'
-      preLoaderRoute: typeof RetroRouteImport
+    '/projetor': {
+      id: '/projetor'
+      path: '/projetor'
+      fullPath: '/projetor'
+      preLoaderRoute: typeof ProjetorRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -70,7 +70,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  RetroRoute: RetroRoute,
+  ProjetorRoute: ProjetorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -13,7 +13,7 @@ const productPhotos = [
   { src: accessories.url, alt: "Game Stick, comandos, recetor USB e cabos de ligação" },
 ] as const;
 
-export const Route = createFileRoute("/retro")({
+export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Game Retrô Ultra – +35.000 jogos e 2 comandos | Projetor 4K Gamer" },
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/retro")({
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://pixel-playground-4k.lovable.app/retro" }],
+    links: [{ rel: "canonical", href: "https://pixel-playground-4k.lovable.app/" }],
   }),
   component: Retro,
 });
