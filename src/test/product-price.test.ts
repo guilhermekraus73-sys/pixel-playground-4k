@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { productPriceCents, productTotalCents, installmentCents } from "@/lib/product-price";
+import { productPriceCents, productTotalCents, installmentCents, retroPriceCents, retroTotalCents } from "@/lib/product-price";
 
 describe("Projector price", () => {
   it("charges €29.90 per projector", () => {
@@ -11,5 +11,13 @@ describe("Projector price", () => {
   it("splits the €29.90 total without losing cents", () => {
     expect(installmentCents).toEqual([997, 997, 996]);
     expect(installmentCents.reduce((total, cents) => total + cents, 0)).toBe(2990);
+  });
+});
+
+describe("Game Retrô Ultra price", () => {
+  it("charges €29.90 per console", () => {
+    expect(retroPriceCents).toBe(2990);
+    expect(retroTotalCents(1)).toBe(2990);
+    expect(retroTotalCents(2)).toBe(5980);
   });
 });
