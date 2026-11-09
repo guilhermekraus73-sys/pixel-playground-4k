@@ -69,7 +69,8 @@ function Index() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <div className="bg-primary py-2 text-center text-sm font-bold text-primary-foreground">
-        🚚 Portes grátis em compras acima de €20,00 · Devolução em 30 dias
+        🚚 Portes grátis em compras acima de €20,00 
+· Devolução em 30 dias
       </div>
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
