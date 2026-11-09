@@ -31,3 +31,4 @@ use the editor.
 
 - Keep product amounts in the browser-safe `src/lib/product-price.ts` module in integer cents so displays and quantity totals stay consistent.
 - Use CDN asset pointers for uploaded product photos and preserve their proportions with object-contain so the full product remains visible.
+- Keep the retro game and console image catalog in a browser-safe module with CDN pointers so gallery content stays separate from page layout.
