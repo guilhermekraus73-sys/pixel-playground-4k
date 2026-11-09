@@ -73,9 +73,9 @@ function Index() {
 · Devolução em 30 dias
       </div>
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <span className="font-display text-2xl font-extrabold">Projetor <span className="text-primary">4K Gamer</span></span>
-          <span className="text-sm text-muted-foreground">🔒 Compra 100% segura</span>
+        <div className="mx-auto grid max-w-6xl grid-cols-1 justify-items-center gap-1.5 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:py-4">
+          <span className="min-w-0 whitespace-nowrap font-display text-xl font-extrabold sm:text-2xl">Projetor <span className="text-primary">4K Gamer</span></span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground sm:text-sm">🔒 Compra 100% segura</span>
         </div>
       </header>
 
