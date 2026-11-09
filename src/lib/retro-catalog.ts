@@ -13,7 +13,7 @@ import consoles_neo_geo from "@/assets/console-neo-geo.jpg.asset.json";
 import consoles_game_boy from "@/assets/console-game-boy.jpg.asset.json";
 import consoles_psp from "@/assets/console-psp.jpg.asset.json";
 import consoles_dreamcast from "@/assets/console-dreamcast.jpg.asset.json";
-import consoles_master_system from "@/assets/console-master-system-photo.jpg.asset.json";
+import consoles_master_system from "@/assets/master-system-hardware.png.asset.json";
 import consoles_mega_drive from "@/assets/console-mega-drive-photo.jpg.asset.json";
 import consoles_super_nintendo from "@/assets/console-super-nintendo.jpg.asset.json";
 import consoles_arcade from "@/assets/console-arcade.jpg.asset.json";

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import completeSet from "@/assets/retro_complete_set.png.asset.json";
 import boxControllers from "@/assets/retro_box_controllers.png.asset.json";
 import accessories from "@/assets/retro_accessories.png.asset.json";
+import { retroGames, retroConsoles } from "@/lib/retro-catalog";
 
 const productPhotos = [
   { src: completeSet.url, alt: "Game Stick com dois comandos, caixa e acessórios" },
@@ -27,8 +28,6 @@ export const Route = createFileRoute("/retro")({
   component: Retro,
 });
 
-const gameList = ["Sonic the Hedgehog", "Crash Bandicoot", "Mortal Kombat", "Super Mario All-Stars", "Top Gear", "GTA Vice City", "Driver", "Street Fighter", "Tony Hawk Pro Skater"];
-const consoleList = ["PS1", "N64", "Neo Geo", "Game Boy", "PSP", "Dreamcast", "Arcade", "Master System", "Mega Drive", "Super Nintendo"];
 const seals = [["🔒", "Compra 100% segura"], ["🚚", "Envio grátis para Portugal"], ["📦", "Stock limitado"], ["📍", "Código de rastreio"]];
 const reviews = [
   ["Jorge Macedo", "Estava à procura de um jogo para relembrar a infância e encontrei. Chegou rápido, fácil de ligar e os comandos são ótimos. Recomendo!"],
@@ -126,8 +125,15 @@ function Retro() {
       <section className="mx-auto max-w-5xl px-4 py-14">
         <h2 className="text-center text-3xl font-black uppercase">Conhece os <span className="text-primary">principais jogos</span></h2>
         <p className="mt-2 text-center text-muted-foreground">São milhares de jogos, já prontos a usar!</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {gameList.map((g) => <span key={g} className="rounded-full border border-primary px-3 py-1 text-sm font-bold">{g}</span>)}
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6" aria-label="Capas dos jogos">
+          {retroGames.map((game) => (
+            <figure key={game.name} className="overflow-hidden rounded-lg border border-border bg-card">
+              <div className="flex aspect-[4/3] items-center justify-center bg-background p-3 sm:p-4">
+                <img src={game.src} alt={`Capa de ${game.name}`} loading="lazy" width={360} height={270} className="h-full w-full object-contain" />
+              </div>
+              <figcaption className="border-t border-border px-3 py-3 text-center text-sm font-extrabold sm:text-base">{game.name}</figcaption>
+            </figure>
+          ))}
         </div>
         <p className="mt-6 text-center text-xl font-bold">Com toda a certeza, <span className="text-primary">tens aqui o teu jogo preferido!</span></p>
       </section>
@@ -135,10 +141,14 @@ function Retro() {
       <section className="bg-card py-14">
         <div className="mx-auto max-w-5xl px-4 text-center">
           <h2 className="text-3xl font-black uppercase">Mais de <span className="text-primary">10 consolas</span> num único aparelho</h2>
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {consoleList.map((c) => <span key={c} className="rounded-lg bg-primary px-3 py-1 text-sm font-black text-primary-foreground">{c}</span>)}
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-label="Fotografias das consolas">
+            {retroConsoles.map((console) => (
+              <figure key={console.name} className="rounded-lg border border-border bg-background p-3">
+                <img src={console.src} alt={`Consola ${console.name}`} loading="lazy" width={240} height={180} className="aspect-[4/3] w-full object-contain" />
+                <figcaption className="mt-3 text-sm font-black text-primary">{console.name}</figcaption>
+              </figure>
+            ))}
           </div>
-          <img src={boxControllers.url} alt="Consola Game Stick com dois comandos sem fios e embalagem" loading="lazy" width={500} height={481} className="mx-auto mt-8 w-full max-w-md object-contain" />
         </div>
       </section>
 
