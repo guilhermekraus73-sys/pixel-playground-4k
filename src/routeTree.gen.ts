@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjetorRouteImport } from './routes/projetor'
+import { Route as ProyectorRouteImport } from './routes/proyector'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const ProjetorRoute = ProjetorRouteImport.update({
   path: '/projetor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProyectorRoute = ProyectorRouteImport.update({
+  id: '/proyector',
+  path: '/proyector',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/projetor': typeof ProjetorRoute
+  '/proyector': typeof ProyectorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/projetor': typeof ProjetorRoute
+  '/proyector': typeof ProyectorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/projetor': typeof ProjetorRoute
+  '/proyector': typeof ProyectorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/projetor'
+  fullPaths: '/' | '/projetor' | '/proyector'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/projetor'
-  id: '__root__' | '/' | '/projetor'
+  to: '/' | '/projetor' | '/proyector'
+  id: '__root__' | '/' | '/projetor' | '/proyector'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProjetorRoute: typeof ProjetorRoute
+  ProyectorRoute: typeof ProyectorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjetorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proyector': {
+      id: '/proyector'
+      path: '/proyector'
+      fullPath: '/proyector'
+      preLoaderRoute: typeof ProyectorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProjetorRoute: ProjetorRoute,
+  ProyectorRoute: ProyectorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
