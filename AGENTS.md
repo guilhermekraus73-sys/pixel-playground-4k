@@ -33,4 +33,4 @@ use the editor.
 - Use CDN asset pointers for uploaded product photos and preserve their proportions with object-contain so the full product remains visible.
 - Keep the retro game and console image catalog in a browser-safe module with CDN pointers so gallery content stays separate from page layout.
 - Keep localized projector pages at separate explicit routes using the shared price and checkout helpers so translations cannot change purchase amounts or destinations.
-- Gate all Utmify scripts and checkout attribution through the shared marketing-consent module; explicit visitor consent and GPC must govern every page, and withdrawal reloads to stop vendor listeners.
+- Load Utmify scripts and checkout attribution through the shared marketing module on every page; the owner chose no consent notice.

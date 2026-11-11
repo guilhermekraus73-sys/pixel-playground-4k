@@ -18,8 +18,9 @@ export function readConsent(): ConsentRecord | null {
   } catch { return null; }
 }
 
-export function marketingAllowed(record = readConsent(), gpc = privacySignal()) {
-  return record?.marketing === true && !gpc;
+// Owner decision: tracking loads for every visitor without a consent notice.
+export function marketingAllowed(_record = readConsent(), _gpc = privacySignal()) {
+  return true;
 }
 
 export function privacySignal() {
