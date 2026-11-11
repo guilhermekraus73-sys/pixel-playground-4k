@@ -1,0 +1,13 @@
+# Sales measurement evidence — 2026-11-11
+
+Scope: user-supplied Utmify scripts on /, /projetor, /proyector and /projetor3; sales remain Shopify-owned outcomes.
+
+Consent: user authorized installation after the earlier skip-regions choice. Explicit visitor marketing acceptance is required everywhere; Portuguese, Spanish and Italian notices disclose recipients, purposes and data. No vendor request before acceptance, including when the dialog is closed. Local evidence stores date, notice version, language and prior acceptance on withdrawal. GPC overrides acceptance. Cookie settings remains available, and denial reloads all same-origin open tabs to stop vendor listeners. No manual matching, CAPI, fake Purchase or replay was added. Vendor scripts themselves contain automatic form listeners; this shop has no customer-data forms.
+
+Installed adapter IDs: Meta Utmify 694319ad74dd503618cd6322; TikTok Utmify 6a6bd4f5b9b8fc887e72d81a. These are Utmify IDs, not verified advertising-platform dataset IDs. UTM helper preserves five campaign parameters plus fbclid/ttclid only with acceptance, without replacing quantities, euro prices or Shopify variants.
+
+Verified: 12 automated tests pass; all four localized notices observed; zero vendor requests before consent; all three requested script responses HTTP 200 after acceptance; refusal and cross-tab withdrawal remove active scripts after reload. Italian purchase button carries two units and campaign UTMs to the specified Shopify URL (external destination intercepted, no transaction performed). Mobile 390px has no horizontal overflow. GPC disables acceptance. Build OK.
+
+Unverified: event transmission and provider receipt, actual purchase, attribution and Shopify/Utmify connection. The downloaded vendor pixel code explicitly targets localhost:3001/tracking/v1 on localhost, causing Failed to fetch errors in this development preview. Script downloads succeeding do not prove production events work. No real orders, payments or production provider test events were created. Production publishing/live event checks remain pending.
+
+Next step: verify the existing Shopify/Utmify sales connection and provider dataset restrictions/Business Tools Terms, then safely verify an authorized test purchase and provider receipt. Retain consent evidence and disclose provider sharing; withdrawal applies through Cookie settings here and the separate provider/Shopify privacy choices there.

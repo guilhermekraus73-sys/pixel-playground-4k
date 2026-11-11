@@ -22,6 +22,8 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "+35.000 jogos prontos a jogar. Liga à TV e diverte-te!" },
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: completeSet.url },
+      { name: "twitter:image", content: completeSet.url },
     ],
     links: [{ rel: "canonical", href: "https://pixel-playground-4k.lovable.app/" }],
   }),

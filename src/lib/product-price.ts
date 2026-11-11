@@ -1,3 +1,5 @@
+import { withCampaign } from "@/lib/marketing-consent";
+
 export const productPriceCents = 2990;
 export const originalPriceCents = 7800;
 export const savingsCents = originalPriceCents - productPriceCents;
@@ -12,7 +14,7 @@ export function formatEuro(cents: number) {
   return `€${(cents / 100).toFixed(2).replace(".", ",")}`;
 }
 export const projectorCheckoutUrl = (quantity: number) =>
-  `https://qqs5hg-h4.myshopify.com/cart/50252930089057:${quantity}?channel=buy_button`;
+  withCampaign(`https://qqs5hg-h4.myshopify.com/cart/50252930089057:${quantity}?channel=buy_button`);
 
 // Game Retrô Ultra (/)
 export const retroPriceCents = 2990;
@@ -22,4 +24,4 @@ export function retroTotalCents(quantity: number) {
   return retroPriceCents * quantity;
 }
 export const retroCheckoutUrl = (quantity: number) =>
-  `https://qqs5hg-h4.myshopify.com/cart/50253752172641:${quantity}?channel=buy_button`;
+  withCampaign(`https://qqs5hg-h4.myshopify.com/cart/50253752172641:${quantity}?channel=buy_button`);
