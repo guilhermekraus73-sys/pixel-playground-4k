@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LocalRouteImport } from './routes/local'
 import { Route as ProjetorRouteImport } from './routes/projetor'
 import { Route as Projetor3RouteImport } from './routes/projetor3'
 import { Route as Projetor4RouteImport } from './routes/projetor4'
@@ -18,6 +19,11 @@ import { Route as ProyectorRouteImport } from './routes/proyector'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocalRoute = LocalRouteImport.update({
+  id: '/local',
+  path: '/local',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjetorRoute = ProjetorRouteImport.update({
@@ -43,6 +49,7 @@ const ProyectorRoute = ProyectorRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/local': typeof LocalRoute
   '/projetor': typeof ProjetorRoute
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/local': typeof LocalRoute
   '/projetor': typeof ProjetorRoute
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/local': typeof LocalRoute
   '/projetor': typeof ProjetorRoute
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
@@ -65,15 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/projetor' | '/projetor3' | '/projetor4' | '/proyector'
+  fullPaths:
+    '/' | '/local' | '/projetor' | '/projetor3' | '/projetor4' | '/proyector'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/projetor' | '/projetor3' | '/projetor4' | '/proyector'
+  to: '/' | '/local' | '/projetor' | '/projetor3' | '/projetor4' | '/proyector'
   id:
-    '__root__' | '/' | '/projetor' | '/projetor3' | '/projetor4' | '/proyector'
+    | '__root__'
+    | '/'
+    | '/local'
+    | '/projetor'
+    | '/projetor3'
+    | '/projetor4'
+    | '/proyector'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LocalRoute: typeof LocalRoute
   ProjetorRoute: typeof ProjetorRoute
   Projetor3Route: typeof Projetor3Route
   Projetor4Route: typeof Projetor4Route
@@ -87,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/local': {
+      id: '/local'
+      path: '/local'
+      fullPath: '/local'
+      preLoaderRoute: typeof LocalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projetor': {
@@ -122,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LocalRoute: LocalRoute,
   ProjetorRoute: ProjetorRoute,
   Projetor3Route: Projetor3Route,
   Projetor4Route: Projetor4Route,
