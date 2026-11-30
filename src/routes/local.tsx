@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { formatMxn, mxPriceCents, mxTotalCents } from "@/lib/product-price";
+import { formatMxn, mxPriceCents, mxTotalCents, projectorCheckoutUrl } from "@/lib/product-price";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/local")({
   component: Checkout,
 });
 
-type Method = "oxxo" | "spei";
+type Method = "oxxo" | "spei" | "card";
 
 function readTracking() {
   const out: Record<string, string> = {};
@@ -25,6 +25,9 @@ function readTracking() {
   return out;
 }
 
+function CardLogo({ small }: { small?: boolean }) {
+  return <span className={`font-black ${small ? "text-xs" : "text-2xl"}`}>💳</span>;
+}
 function OxxoLogo({ small }: { small?: boolean }) {
   return <span className={`inline-block rounded border-2 border-yellow-400 bg-red-600 font-black text-white ${small ? "px-2 text-[10px]" : "px-5 py-1 text-xl"}`}>OXXO</span>;
 }
@@ -85,20 +88,20 @@ function Checkout() {
                   <h1 className="text-2xl font-extrabold">Cómo quieres pagar</h1>
                   <button onClick={() => setStep(1)} className="rounded-xl bg-gray-900 px-4 py-2 text-sm text-gray-300">‹ Volver a tus datos</button>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  {(["oxxo", "spei"] as const).map((m) => (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {(["oxxo", "spei", "card"] as const).map((m) => (
                     <button key={m} onClick={() => setMethod(m)} className={`relative flex flex-col items-center gap-3 rounded-2xl border p-6 ${method === m ? "border-2 border-gray-900 bg-white" : "border-gray-200 bg-gray-50"}`}>
                       {method === m && <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs text-white">✓</span>}
-                      {m === "oxxo" ? <OxxoLogo /> : <SpeiLogo />}
-                      <span className="font-bold">{m.toUpperCase()}</span>
+                      {m === "oxxo" ? <OxxoLogo /> : m === "spei" ? <SpeiLogo /> : <CardLogo />}
+                      <span className="text-center font-bold">{m === "card" ? "Tarjeta · Apple Pay · Google Pay" : m.toUpperCase()}</span>
                       <span className="text-sm text-gray-500">{total}</span>
                     </button>
                   ))}
                 </div>
-                <p className="rounded-xl bg-gray-100 p-4 text-sm text-gray-600">ⓘ {method === "oxxo" ? "Verás un código de barras para pagar en efectivo en cualquier tienda OXXO." : "Recibirás una CLABE para pagar por transferencia SPEI desde tu banco."}</p>
+                <p className="rounded-xl bg-gray-100 p-4 text-sm text-gray-600">ⓘ {method === "card" ? "Pagarás con tarjeta de crédito o débito, Apple Pay o Google Pay en nuestra página de pago segura." : method === "oxxo" ? "Verás un código de barras para pagar en efectivo en cualquier tienda OXXO." : "Recibirás una CLABE para pagar por transferencia SPEI desde tu banco."}</p>
                 {result && !result.ok && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{result.error}</p>}
                 {pay.isError && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">No pudimos conectar con el pago. Inténtalo de nuevo.</p>}
-                <button disabled={pay.isPending} onClick={() => pay.mutate({ data: { method: method === "oxxo" ? "OXXO" : "SPEI", name, email, qty, tracking: readTracking() } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? "Generando pago…" : `🔒 Pagar ${total}`}</button>
+                <button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(projectorCheckoutUrl(qty)) : pay.mutate({ data: { method: method === "oxxo" ? "OXXO" : "SPEI", name, email, qty, tracking: readTracking() } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? "Generando pago…" : `🔒 Pagar ${total}`}</button>
               </div>
             )}
             {step === 3 && result?.ok && (
@@ -132,8 +135,8 @@ function Checkout() {
               </div>
               <div className="flex justify-between border-b border-dashed border-gray-200 py-4 text-gray-600"><span>Subtotal</span><b className="text-gray-900">{total}</b></div>
               <div className="flex items-end justify-between pt-4"><span className="font-bold">Total</span><span className="text-2xl font-extrabold">{total}</span></div>
-              <p className="mt-1 text-sm text-gray-500">{method.toUpperCase()} · MXN</p>
-              <div className="mt-4 flex items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">ACEPTAMOS <OxxoLogo small /> <SpeiLogo small /></div>
+              <p className="mt-1 text-sm text-gray-500">{method === "card" ? "TARJETA" : method.toUpperCase()} · MXN</p>
+              <div className="mt-4 flex items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">ACEPTAMOS <OxxoLogo small /> <SpeiLogo small /> <CardLogo small /></div>
             </aside>
           )}
         </div>
