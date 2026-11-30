@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createHmac, timingSafeEqual } from "crypto";
+import { decodeOrder, sendUtmifyOrder } from "@/lib/utmify.server";
 
 export const Route = createFileRoute("/api/public/xpag-webhook")({
   server: {
@@ -14,6 +15,11 @@ export const Route = createFileRoute("/api/public/xpag-webhook")({
         let evt: Record<string, unknown>;
         try { evt = JSON.parse(raw); } catch { return new Response("Bad JSON", { status: 400 }); }
         console.log("xpag webhook", JSON.stringify({ type: evt["type"], status: evt["status"], method: evt["method"], amount: evt["amount"], external_id: evt["external_id"], e2e: evt["e2e"] }));
+        const order = decodeOrder(new URL(request.url).searchParams.get("o"));
+        if (order && order.orderId === evt["external_id"]) {
+          if (evt["status"] === "confirmed" || evt["status"] === "completed") await sendUtmifyOrder(order, "paid");
+          else if (evt["status"] === "failed") await sendUtmifyOrder(order, "refused");
+        }
         return new Response("ok");
       },
     },

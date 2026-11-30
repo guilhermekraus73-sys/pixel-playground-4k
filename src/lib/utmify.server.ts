@@ -1,0 +1,52 @@
+// Sends /local (xpag) orders to the Utmify orders API so sales show up with their campaign UTMs.
+import { mxPriceCents, mxTotalCents } from "@/lib/product-price";
+
+export type UtmifyOrder = {
+  orderId: string;
+  method: "OXXO" | "SPEI";
+  name: string;
+  email: string;
+  qty: number;
+  createdAt: string; // ISO
+  ip?: string | undefined;
+  tracking: Record<string, string>;
+};
+
+const trackingKeys = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
+const utc = (iso: string) => iso.slice(0, 19).replace("T", " ");
+
+export function encodeOrder(o: UtmifyOrder) {
+  return Buffer.from(JSON.stringify(o)).toString("base64url");
+}
+export function decodeOrder(s: string | null): UtmifyOrder | null {
+  if (!s) return null;
+  try { return JSON.parse(Buffer.from(s, "base64url").toString("utf8")) as UtmifyOrder; } catch { return null; }
+}
+
+export async function sendUtmifyOrder(o: UtmifyOrder, status: "waiting_payment" | "paid" | "refused", approvedAt?: string) {
+  const token = process.env["UTMIFY_API_TOKEN"];
+  if (!token) return;
+  const total = mxTotalCents(o.qty);
+  const body = {
+    orderId: o.orderId,
+    platform: "xpag",
+    paymentMethod: o.method === "OXXO" ? "boleto" : "pix",
+    status,
+    createdAt: utc(o.createdAt),
+    approvedDate: status === "paid" ? utc(approvedAt ?? new Date().toISOString()) : null,
+    refundedAt: null,
+    customer: { name: o.name, email: o.email, phone: null, document: null, country: "MX", ip: o.ip ?? null },
+    products: [{ id: "proyector-4k-x10-plus", name: "Proyector 4K Gamer X10 Plus", planId: null, planName: null, quantity: o.qty, priceInCents: mxPriceCents }],
+    trackingParameters: Object.fromEntries(trackingKeys.map(k => [k, o.tracking[k] ?? null])),
+    commission: { totalPriceInCents: total, gatewayFeeInCents: 0, userCommissionInCents: total, currency: "MXN" },
+    isTest: false,
+  };
+  try {
+    const res = await fetch("https://api.utmify.com.br/api-credentials/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-token": token },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) console.error(`utmify order failed [${res.status}]`, await res.text().catch(() => ""));
+  } catch (e) { console.error("utmify order error", e); }
+}

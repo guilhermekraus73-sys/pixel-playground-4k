@@ -1,8 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { mxTotalCents } from "@/lib/product-price";
 import { createXpagCharge } from "./xpag.server";
+import { encodeOrder, sendUtmifyOrder, type UtmifyOrder } from "./utmify.server";
 
 export const startXpagCharge = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -11,18 +12,28 @@ export const startXpagCharge = createServerFn({ method: "POST" })
       name: z.string().trim().min(3).max(120),
       email: z.string().trim().email().max(200),
       qty: z.number().int().min(1).max(20),
+      tracking: z.record(z.string(), z.string().max(500)).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
     const host = getRequestHeader("x-forwarded-host") ?? getRequestHeader("host");
     // Amount always comes from the shared price module, never from the browser.
     const amount = mxTotalCents(data.qty) / 100;
-    return createXpagCharge({
+    const order: UtmifyOrder = {
+      orderId: `PROY-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      method: data.method, name: data.name, email: data.email, qty: data.qty,
+      createdAt: new Date().toISOString(), ip: getRequestIP({ xForwardedFor: true }),
+      tracking: data.tracking ?? {},
+    };
+    const result = await createXpagCharge({
       method: data.method,
       amount,
       name: data.name,
       email: data.email,
-      externalId: `PROY-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      webhookUrl: `https://${host}/api/public/xpag-webhook`,
+      externalId: order.orderId,
+      // Order context rides on our own webhook URL so the paid event can be sent to Utmify without a database.
+      webhookUrl: `https://${host}/api/public/xpag-webhook?o=${encodeOrder(order)}`,
     });
+    if (result.ok) await sendUtmifyOrder(order, "waiting_payment");
+    return result;
   });

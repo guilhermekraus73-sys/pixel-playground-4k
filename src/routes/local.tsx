@@ -18,6 +18,13 @@ export const Route = createFileRoute("/local")({
 
 type Method = "oxxo" | "spei";
 
+function readTracking() {
+  const out: Record<string, string> = {};
+  try { Object.assign(out, JSON.parse(sessionStorage.getItem("hiper-campaign-v1") || "{}")); } catch { /* no stored campaign */ }
+  new URLSearchParams(window.location.search).forEach((v, k) => { if (k !== "qty") out[k] = v.slice(0, 500); });
+  return out;
+}
+
 function OxxoLogo({ small }: { small?: boolean }) {
   return <span className={`inline-block rounded border-2 border-yellow-400 bg-red-600 font-black text-white ${small ? "px-2 text-[10px]" : "px-5 py-1 text-xl"}`}>OXXO</span>;
 }
@@ -91,7 +98,7 @@ function Checkout() {
                 <p className="rounded-xl bg-gray-100 p-4 text-sm text-gray-600">ⓘ {method === "oxxo" ? "Verás un código de barras para pagar en efectivo en cualquier tienda OXXO." : "Recibirás una CLABE para pagar por transferencia SPEI desde tu banco."}</p>
                 {result && !result.ok && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{result.error}</p>}
                 {pay.isError && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">No pudimos conectar con el pago. Inténtalo de nuevo.</p>}
-                <button disabled={pay.isPending} onClick={() => pay.mutate({ data: { method: method === "oxxo" ? "OXXO" : "SPEI", name, email, qty } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? "Generando pago…" : `🔒 Pagar ${total}`}</button>
+                <button disabled={pay.isPending} onClick={() => pay.mutate({ data: { method: method === "oxxo" ? "OXXO" : "SPEI", name, email, qty, tracking: readTracking() } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? "Generando pago…" : `🔒 Pagar ${total}`}</button>
               </div>
             )}
             {step === 3 && result?.ok && (
