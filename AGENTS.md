@@ -34,3 +34,4 @@ use the editor.
 - Keep the retro game and console image catalog in a browser-safe module with CDN pointers so gallery content stays separate from page layout.
 - Keep localized projector pages at separate explicit routes using the shared price and checkout helpers so translations cannot change purchase amounts or destinations.
 - Load Utmify scripts and checkout attribution through the shared marketing module on every page; the owner chose no consent notice.
+- xpag charges for /local are created only server-side (src/lib/xpag.server.ts) with the amount from product-price.ts; the webhook at /api/public/xpag-webhook verifies X-Webhook-Signature (HMAC of raw body with XPAG_CLIENT_SECRET) — so the browser can never set the price or fake a payment.

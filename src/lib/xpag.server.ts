@@ -27,6 +27,10 @@ export async function createXpagCharge(input: { method: "OXXO" | "SPEI"; amount:
   }
   if (input.method === "OXXO") {
     const p = data["payee_data"] ?? {};
+    if (!p.reference && !data["reference"]) {
+      console.error("xpag OXXO without reference", JSON.stringify(data));
+      return { ok: false, error: "No pudimos generar la referencia OXXO. Prueba con SPEI." };
+    }
     return { ok: true, method: "OXXO", reference: String(p.reference ?? data["reference"] ?? ""), barcode: p.barcode, amount: Number(data["amount"]), transactionId: String(data["transaction_id"]) };
   }
   return { ok: true, method: "SPEI", clabe: String(data["clabe"]), reference: data["reference"], bankName: data["bank_name"], beneficiary: data["beneficiary"], amount: Number(data["amount"]), transactionId: String(data["transaction_id"]) };
