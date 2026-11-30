@@ -21,3 +21,11 @@ describe("Game Retrô Ultra price", () => {
     expect(retroTotalCents(2)).toBe(5980);
   });
 });
+import { mxPriceCents, mxTotalCents, mxInstallmentCents } from "@/lib/product-price";
+describe("Mexico projector price", () => {
+  it("charges MX$334.98 per projector", () => {
+    expect(mxPriceCents).toBe(33498);
+    expect(mxTotalCents(2)).toBe(66996);
+    expect(mxInstallmentCents.reduce((t, c) => t + c, 0)).toBe(33498);
+  });
+});
