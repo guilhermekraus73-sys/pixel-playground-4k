@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { formatMxn as formatEuro, mxDiscountPercent as discountPercent, mxInstallmentCents as installmentCents, mxOriginalPriceCents as originalPriceCents, mxPriceCents as productPriceCents, mxSavingsCents as savingsCents, projectorCheckoutUrl } from "@/lib/product-price";
+import { formatMxn as formatEuro, mxDiscountPercent as discountPercent, mxInstallmentCents as installmentCents, mxOriginalPriceCents as originalPriceCents, mxPriceCents as productPriceCents, mxSavingsCents as savingsCents, localCheckoutUrl } from "@/lib/product-price";
 
 const IMG = [
   "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238",
@@ -64,7 +64,7 @@ function Index() {
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState<number | null>(0);
   const [h, m, s] = useCountdown();
-  const buy = () => { window.location.href = projectorCheckoutUrl(qty); };
+  const buy = () => { window.location.href = localCheckoutUrl(qty); };
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">

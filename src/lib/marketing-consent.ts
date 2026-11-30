@@ -56,7 +56,7 @@ export function captureCampaign() {
 export function withCampaign(url: string) {
   if (typeof window === "undefined" || !marketingAllowed()) return url;
   captureCampaign();
-  const destination = new URL(url);
+  const destination = new URL(url, window.location.origin);
   try {
     const campaign = JSON.parse(sessionStorage.getItem(attributionKey) || "{}");
     campaignKeys.forEach(key => {

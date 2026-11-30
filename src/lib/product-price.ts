@@ -38,3 +38,9 @@ export function mxTotalCents(quantity: number) {
 export function formatMxn(cents: number) {
   return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`;
 }
+
+// Checkout local (/local) — xpag OXXO/SPEI, MXN
+export function localCheckoutUrl(quantity: number) {
+  const qty = Math.max(1, Math.floor(quantity));
+  return withCampaign(`/local?qty=${qty}`);
+}
