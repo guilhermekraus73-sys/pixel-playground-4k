@@ -15,6 +15,7 @@ import { Route as ProjetorRouteImport } from './routes/projetor'
 import { Route as Projetor3RouteImport } from './routes/projetor3'
 import { Route as Projetor4RouteImport } from './routes/projetor4'
 import { Route as ProyectorRouteImport } from './routes/proyector'
+import { Route as ApiPublicXpagWebhookRouteImport } from './routes/api/public/xpag-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const ProyectorRoute = ProyectorRouteImport.update({
   path: '/proyector',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicXpagWebhookRoute = ApiPublicXpagWebhookRouteImport.update({
+  id: '/api/public/xpag-webhook',
+  path: '/api/public/xpag-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
+  '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
+  '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +79,27 @@ export interface FileRoutesById {
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
+  '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/local' | '/projetor' | '/projetor3' | '/projetor4' | '/proyector'
+    | '/'
+    | '/local'
+    | '/projetor'
+    | '/projetor3'
+    | '/projetor4'
+    | '/proyector'
+    | '/api/public/xpag-webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/local' | '/projetor' | '/projetor3' | '/projetor4' | '/proyector'
+  to:
+    | '/'
+    | '/local'
+    | '/projetor'
+    | '/projetor3'
+    | '/projetor4'
+    | '/proyector'
+    | '/api/public/xpag-webhook'
   id:
     | '__root__'
     | '/'
@@ -86,6 +108,7 @@ export interface FileRouteTypes {
     | '/projetor3'
     | '/projetor4'
     | '/proyector'
+    | '/api/public/xpag-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,6 +118,7 @@ export interface RootRouteChildren {
   Projetor3Route: typeof Projetor3Route
   Projetor4Route: typeof Projetor4Route
   ProyectorRoute: typeof ProyectorRoute
+  ApiPublicXpagWebhookRoute: typeof ApiPublicXpagWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProyectorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/xpag-webhook': {
+      id: '/api/public/xpag-webhook'
+      path: '/api/public/xpag-webhook'
+      fullPath: '/api/public/xpag-webhook'
+      preLoaderRoute: typeof ApiPublicXpagWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -151,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   Projetor3Route: Projetor3Route,
   Projetor4Route: Projetor4Route,
   ProyectorRoute: ProyectorRoute,
+  ApiPublicXpagWebhookRoute: ApiPublicXpagWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

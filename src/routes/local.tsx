@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { startXpagCharge } from "@/lib/xpag.functions";
 import { formatMxn, mxPriceCents, mxTotalCents } from "@/lib/product-price";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
@@ -37,6 +40,9 @@ function Checkout() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [method, setMethod] = useState<Method>("oxxo");
+  const charge = useServerFn(startXpagCharge);
+  const pay = useMutation({ mutationFn: charge, onSuccess: (r) => { if (r.ok) setStep(3); } });
+  const result = pay.data;
   const total = formatMxn(mxTotalCents(qty));
   const st = (n: number) => (step > n ? "done" : step === n ? "active" : "todo");
   const input = "w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3.5 outline-none focus:border-gray-900";
@@ -83,14 +89,29 @@ function Checkout() {
                   ))}
                 </div>
                 <p className="rounded-xl bg-gray-100 p-4 text-sm text-gray-600">ⓘ {method === "oxxo" ? "Verás un código de barras para pagar en efectivo en cualquier tienda OXXO." : "Recibirás una CLABE para pagar por transferencia SPEI desde tu banco."}</p>
-                <button onClick={() => setStep(3)} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white">🔒 Pagar {total}</button>
+                {result && !result.ok && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{result.error}</p>}
+                {pay.isError && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">No pudimos conectar con el pago. Inténtalo de nuevo.</p>}
+                <button disabled={pay.isPending} onClick={() => pay.mutate({ data: { method: method === "oxxo" ? "OXXO" : "SPEI", name, email, qty } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? "Generando pago…" : `🔒 Pagar ${total}`}</button>
               </div>
             )}
-            {step === 3 && (
-              <div className="space-y-4 text-center">
-                <h1 className="text-2xl font-extrabold">¡Pedido recibido, {name.split(" ")[0]}!</h1>
-                <p className="text-gray-600">Las instrucciones de pago por {method.toUpperCase()} aparecerán aquí y se enviarán a <b>{email}</b>.</p>
-                <p className="rounded-xl bg-yellow-50 p-4 text-sm text-yellow-800">El cobro todavía no está conectado a xpag.</p>
+            {step === 3 && result?.ok && (
+              <div className="space-y-5 text-center">
+                <h1 className="text-2xl font-extrabold">¡Casi listo, {name.split(" ")[0]}!</h1>
+                {result.method === "OXXO" ? (
+                  <>
+                    <p className="text-gray-600">Paga <b>{formatMxn(Math.round(result.amount * 100))}</b> en efectivo en cualquier tienda OXXO con esta referencia. Vale por 12 días.</p>
+                    <p className="rounded-2xl bg-gray-100 p-4 font-mono text-2xl font-bold tracking-widest">{result.reference}</p>
+                    {result.barcode && <img src={result.barcode} alt="Código de barras OXXO" className="mx-auto max-h-28 object-contain" />}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-gray-600">Transfiere exactamente <b>{formatMxn(Math.round(result.amount * 100))}</b> por SPEI desde tu banco a esta CLABE. Vale por 24 horas.</p>
+                    <p className="rounded-2xl bg-gray-100 p-4 font-mono text-2xl font-bold tracking-widest">{result.clabe}</p>
+                    <button onClick={() => navigator.clipboard.writeText(result.clabe)} className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold">Copiar CLABE</button>
+                    <div className="text-sm text-gray-600">{result.bankName && <p>Banco: <b>{result.bankName}</b></p>}{result.beneficiary && <p>Beneficiario: <b>{result.beneficiary}</b></p>}{result.reference && <p>Referencia: <b>{result.reference}</b></p>}</div>
+                  </>
+                )}
+                <p className="text-sm text-gray-500">Te enviaremos la confirmación a <b>{email}</b> cuando recibamos el pago.</p>
               </div>
             )}
           </div>
