@@ -65,9 +65,15 @@ describe("Mexico card checkout link", () => {
   });
 });
 
-import { localTotalCents, localUnitCents, mxPriceCents as mxProjector } from "@/lib/product-price";
+import { localTotalCents, localUnitCents, localOriginalUnitCents, mxPriceCents as mxProjector } from "@/lib/product-price";
 it("charges MXN 199 per 24-piece MaxLock kit at /local without changing the projector", () => {
   expect(localUnitCents("potes", "MXN")).toBe(19900);
   expect(localTotalCents("potes", "MXN", 2)).toBe(39800);
   expect(localUnitCents("proyector", "MXN")).toBe(mxProjector);
+});
+
+it("shows the struck original price of the product being charged at /local", () => {
+  expect(localOriginalUnitCents("potes", "MXN")).toBe(39900);
+  expect(localOriginalUnitCents("proyector", "MXN")).toBe(87400);
+  expect(localOriginalUnitCents("proyector", "EUR")).toBe(7800);
 });

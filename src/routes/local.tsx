@@ -1,11 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LoaderCircle, LockKeyhole, CreditCard, Landmark, Check, ArrowRight, ShieldCheck, Truck } from "lucide-react";
+import { LoaderCircle, LockKeyhole, CreditCard, Landmark, Check, ArrowRight, ShieldCheck, Truck, Minus, Plus } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { formatEuro, formatMxn, localUnitCents, localTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
+import { formatEuro, formatMxn, localUnitCents, localOriginalUnitCents, localTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
 import potesImg from "@/assets/potes-kit-24.png.asset.json";
 import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
 import { checkoutMethods, initialCheckoutMethod, requiresLocalDetails, type CheckoutMethod } from "@/lib/checkout-methods";
@@ -71,7 +71,8 @@ function EuFlag({ className }: { className?: string }) {
 }
 
 function Checkout() {
-  const { qty, currency, product } = Route.useSearch();
+  const search = Route.useSearch();
+  const { qty, currency, product } = search;
   const potes = product === "potes";
   const euro = currency === "EUR";
   const lang = checkoutLangForCurrency(currency);
@@ -86,6 +87,8 @@ function Checkout() {
   const charge = useServerFn(startXpagCharge);
   const pay = useMutation({ mutationFn: charge, onSuccess: (r) => { if (r.ok) setStep(3); } });
   const result = pay.data;
+  const navigate = useNavigate();
+  const setQty = (next: number) => { pay.reset(); navigate({ to: "/local", search: { ...search, qty: Math.min(10, Math.max(1, Math.floor(next))) } }); };
   const paymentPanel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (step > 1) paymentPanel.current?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -186,20 +189,20 @@ function Checkout() {
             )}
           </div>
 
-            <aside className={`min-w-0 bg-background p-4 sm:p-6 md:sticky md:top-6 md:order-2 ${step === 3 ? "order-2" : "order-1"}`}>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h2 className="min-w-0 text-base font-bold sm:text-lg">{c.summary}</h2><span className="shrink-0 rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary sm:text-xs">{c.secure}</span></div>
-              <div className="mt-4 flex items-center gap-3 border-b border-border pb-4">
-                <img src={potes ? potesImg.url : IMG} alt="" className="h-16 w-16 shrink-0 rounded-lg border object-contain" />
-                <div className="min-w-0 flex-1"><p className="font-bold">{potes ? c.potesProduct : c.product}</p><p className="text-sm text-muted-foreground">{qty} × {format(localUnitCents(product, currency))}</p></div>
+            <aside className={`min-w-0 bg-background p-4 sm:p-5 md:sticky md:top-6 md:order-2 ${step === 3 ? "order-2" : "order-1"}`}>
+              <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground sm:text-sm">{c.summary}</h2>
+              <div className="mt-3 flex items-center gap-3 border-b border-border pb-3">
+                <img src={potes ? potesImg.url : IMG} alt="" className="h-12 w-12 shrink-0 rounded-lg border object-contain" />
+                <div className="min-w-0 flex-1"><p className="text-sm font-bold leading-snug">{potes ? c.potesProduct : c.product}</p><p className="text-xs text-muted-foreground"><span className="line-through">{format(localOriginalUnitCents(product, currency))}</span> <b className="text-primary">{format(localUnitCents(product, currency))}</b></p></div>
               </div>
-              <div className="flex justify-between border-b border-dashed border-border py-4 text-muted-foreground"><span>{c.subtotal}</span><b className="text-foreground">{total}</b></div>
-              <div className="flex justify-between border-b border-border py-3 text-sm"><span className="text-muted-foreground">{c.shipping}</span><b className="text-primary">{c.free}</b></div>
-              <div className="flex items-end justify-between gap-3 pt-4"><span className="font-bold">{c.total}</span><span className="shrink-0 text-xl font-extrabold text-primary sm:text-2xl">{total}</span></div>
-              <p className="mt-1 text-sm text-muted-foreground">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4 text-xs font-semibold text-muted-foreground">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <SpeiLogo small />} {!potes && <CardLogo small />}</div>
-              <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm leading-relaxed">
-                <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-2.5"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="min-w-0 text-muted-foreground"><strong className="text-foreground">{c.reassurance.title}. </strong>{c.reassurance.description}</p></div>
-                <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-2.5"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="min-w-0 text-muted-foreground">{c.reassurance.delivery}</p></div>
+              <div className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-sm"><span className="text-muted-foreground">{c.quantity}</span>{step === 3 ? <b>{qty}</b> : <span className="flex items-center gap-2"><Button type="button" variant="outline" size="icon" aria-label={c.quantityLess} disabled={qty <= 1} onClick={() => setQty(qty - 1)} className="h-8 w-8 shrink-0 rounded-full"><Minus className="h-4 w-4" /></Button><b className="min-w-6 text-center">{qty}</b><Button type="button" variant="outline" size="icon" aria-label={c.quantityMore} disabled={qty >= 10} onClick={() => setQty(qty + 1)} className="h-8 w-8 shrink-0 rounded-full"><Plus className="h-4 w-4" /></Button></span>}</div>
+              <div className="flex justify-between border-b border-border py-2.5 text-sm"><span className="text-muted-foreground">{c.shipping}</span><b className="text-primary">{c.free}</b></div>
+              <div className="flex items-center justify-between gap-3 py-2.5"><span className="text-sm font-bold">{c.total}</span><span className="shrink-0 text-lg font-extrabold text-primary sm:text-xl">{total}</span></div>
+              <p className="text-xs text-muted-foreground">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-[11px] font-semibold text-muted-foreground">{c.accept} {euro ? <span className="flex items-center gap-1.5"><EuFlag className="h-4 w-4" /> IBAN</span> : <SpeiLogo small />} {!potes && <CardLogo small />}</div>
+              <div className="mt-3 space-y-1.5 border-t border-border pt-3 text-xs leading-snug">
+                <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><p className="min-w-0 font-semibold text-muted-foreground">{c.reassurance.title}</p></div>
+                <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><p className="min-w-0 text-muted-foreground">{c.reassurance.delivery}</p></div>
               </div>
             </aside>
         </div>

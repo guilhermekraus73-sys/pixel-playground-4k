@@ -43,7 +43,9 @@ export type CheckoutCopy = {
   oxxoBarcode: string;
   summary: string;
   secure: string;
-  subtotal: string;
+  quantity: string;
+  quantityMore: string;
+  quantityLess: string;
   total: string;
   accept: string;
   powered: string;
@@ -59,7 +61,7 @@ export type CheckoutCopy = {
   cardTitle: string;
   cardDescription: string;
   shippingFields: { phone: string; postalCode: string; street: string; number: string; neighborhood: string; city: string; state: string };
-  reassurance: { title: string; description: string; delivery: string };
+  reassurance: { title: string; delivery: string };
 };
 
 export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
@@ -108,7 +110,9 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     oxxoBarcode: "Código de barras OXXO",
     summary: "Resumen del pedido",
     secure: "🔒 Conexión segura",
-    subtotal: "Subtotal",
+    quantity: "Cantidad",
+    quantityMore: "Aumentar cantidad",
+    quantityLess: "Reducir cantidad",
     total: "Total",
     accept: "ACEPTAMOS",
     powered: "Pago procesado por",
@@ -123,7 +127,7 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     shippingTitle: "Tus datos de envío",
     cardTitle: "Paga con tarjeta",
     cardDescription: "Te llevamos a nuestra página de pago segura para completar tus datos, dirección y pago con tarjeta de crédito o débito.",
-    reassurance: { title: "Devolución en 30 días", description: "Si no quedas satisfecho, puedes devolver tu compra dentro de los 30 días.", delivery: "Envío gratis a todo México con número de rastreo." },
+    reassurance: { title: "Devolución en 30 días", delivery: "Envío gratis a todo México con rastreo." },
     shippingFields: { phone: "Celular", postalCode: "Código postal", street: "Calle", number: "Número", neighborhood: "Colonia", city: "Ciudad / Municipio", state: "Estado" },
   },
   it: {
@@ -171,7 +175,9 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     oxxoBarcode: "Codice a barre OXXO",
     summary: "Riepilogo dell'ordine",
     secure: "🔒 Connessione sicura",
-    subtotal: "Subtotale",
+    quantity: "Quantità",
+    quantityMore: "Aumenta quantità",
+    quantityLess: "Riduci quantità",
     total: "Totale",
     accept: "ACCETTIAMO",
     powered: "Pagamento gestito da",
@@ -186,7 +192,7 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     shippingTitle: "I tuoi dati di spedizione",
     cardTitle: "Paga con carta",
     cardDescription: "Ti portiamo alla nostra pagina di pagamento sicura per inserire i tuoi dati, l’indirizzo e pagare con carta di credito o debito.",
-    reassurance: { title: "Reso entro 30 giorni", description: "Se non sei soddisfatto, puoi restituire il tuo acquisto entro 30 giorni.", delivery: "Spedizione gratuita in tutta Italia con codice di tracciamento, senza importo minimo." },
+    reassurance: { title: "Reso entro 30 giorni", delivery: "Spedizione gratuita in tutta Italia con tracciamento, senza importo minimo." },
     shippingFields: { phone: "Telefono", postalCode: "CAP", street: "Via", number: "Numero civico", neighborhood: "Località / Quartiere", city: "Città / Comune", state: "Provincia" },
   },
 };

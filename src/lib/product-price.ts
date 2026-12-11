@@ -71,3 +71,8 @@ export function localUnitCents(product: CheckoutProduct, currency: "MXN" | "EUR"
 export function localTotalCents(product: CheckoutProduct, currency: "MXN" | "EUR", quantity: number) {
   return localUnitCents(product, currency) * quantity;
 }
+/** Original (struck) unit price shown in the /local order summary. */
+export function localOriginalUnitCents(product: CheckoutProduct, currency: "MXN" | "EUR") {
+  if (product === "potes") return potesOriginalPriceCents;
+  return currency === "EUR" ? originalPriceCents : mxOriginalPriceCents;
+}

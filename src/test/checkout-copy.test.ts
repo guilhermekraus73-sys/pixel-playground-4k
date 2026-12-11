@@ -29,6 +29,14 @@ it("keeps the MXN checkout in Spanish", () => {
   expect(es.pay("$394.00 MXN")).toBe("🔒 Pagar $394.00 MXN");
 });
 
+it("labels the summary quantity in both checkout languages", () => {
+  expect(checkoutCopy.es.quantity).toBe("Cantidad");
+  expect(checkoutCopy.es.quantityMore).toBe("Aumentar cantidad");
+  expect(checkoutCopy.es.quantityLess).toBe("Reducir cantidad");
+  expect(checkoutCopy.it.quantity).toBe("Quantità");
+  expect(checkoutCopy.it.quantityMore).toBe("Aumenta quantità");
+});
+
 it("leaves no Spanish copy in the Italian checkout", () => {
   const italian = JSON.stringify(checkoutCopy.it);
   for (const spanish of ["Tus datos", "Cómo quieres pagar", "Resumen del pedido", "Pago procesado", "Transferencia bancaria", "Tarjeta"]) {
