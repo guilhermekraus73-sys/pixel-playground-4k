@@ -22,5 +22,5 @@ it("sends every Italian projector buy button to the local checkout with the sele
   expect(buttons).toHaveLength(3);
   for (const button of buttons) fireEvent.click(button);
   expect(localCheckoutUrl).toHaveBeenCalledTimes(3);
-  expect(vi.mocked(localCheckoutUrl).mock.calls).toEqual([[2], [2], [2]]);
+  expect(vi.mocked(localCheckoutUrl).mock.calls).toEqual([[2, "EUR"], [2, "EUR"], [2, "EUR"]]);
 });

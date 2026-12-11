@@ -33,6 +33,10 @@ describe("Mexico projector price", () => {
 });
 
 describe("Mexico checkout route", () => {
+  it("keeps Italian checkout in EUR without changing the Mexican default", () => {
+    expect(localCheckoutUrl(2, "EUR")).toMatch(/\/local\?qty=2&currency=EUR$/);
+    expect(localCheckoutUrl(2)).toMatch(/\/local\?qty=2$/);
+  });
   it("sends the projector4 buy button to the /local checkout with the quantity", () => {
     expect(localCheckoutUrl(1)).toMatch(/\/local\?qty=1$/);
     expect(localCheckoutUrl(2)).toMatch(/\/local\?qty=2$/);

@@ -1,32 +1,34 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { mxTotalCents } from "@/lib/product-price";
+import { mxTotalCents, productTotalCents } from "@/lib/product-price";
 import { createXpagCharge } from "./xpag.server";
 import { encodeOrder, sendUtmifyOrder, type UtmifyOrder } from "./utmify.server";
 
 export const startXpagCharge = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
-      method: z.enum(["OXXO", "SPEI"]),
+      method: z.enum(["OXXO", "SPEI", "BANK_TRANSFER"]),
+      currency: z.enum(["MXN", "EUR"]).default("MXN"),
       name: z.string().trim().min(3).max(120),
       email: z.string().trim().email().max(200),
       qty: z.number().int().min(1).max(20),
       tracking: z.record(z.string(), z.string().max(500)).optional(),
-    }).parse(d),
+    }).refine(d => (d.currency === "EUR") === (d.method === "BANK_TRANSFER"), { message: "Invalid method for currency" }).parse(d),
   )
   .handler(async ({ data }) => {
     const host = getRequestHeader("x-forwarded-host") ?? getRequestHeader("host");
     // Amount always comes from the shared price module, never from the browser.
-    const amount = mxTotalCents(data.qty) / 100;
+    const amount = (data.currency === "EUR" ? productTotalCents(data.qty) : mxTotalCents(data.qty)) / 100;
     const order: UtmifyOrder = {
       orderId: `PROY-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      method: data.method, name: data.name, email: data.email, qty: data.qty,
+      method: data.method, currency: data.currency, name: data.name, email: data.email, qty: data.qty,
       createdAt: new Date().toISOString(), ip: getRequestIP({ xForwardedFor: true }),
       tracking: data.tracking ?? {},
     };
     const result = await createXpagCharge({
       method: data.method,
+      currency: data.currency,
       amount,
       name: data.name,
       email: data.email,

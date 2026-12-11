@@ -1,9 +1,10 @@
 // Sends /local (xpag) orders to the Utmify orders API so sales show up with their campaign UTMs.
-import { mxPriceCents, mxTotalCents } from "@/lib/product-price";
+import { mxPriceCents, mxTotalCents, productPriceCents, productTotalCents } from "@/lib/product-price";
 
 export type UtmifyOrder = {
   orderId: string;
-  method: "OXXO" | "SPEI";
+  method: "OXXO" | "SPEI" | "BANK_TRANSFER";
+  currency?: "MXN" | "EUR";
   name: string;
   email: string;
   qty: number;
@@ -26,19 +27,20 @@ export function decodeOrder(s: string | null): UtmifyOrder | null {
 export async function sendUtmifyOrder(o: UtmifyOrder, status: "waiting_payment" | "paid" | "refused", approvedAt?: string) {
   const token = process.env["UTMIFY_API_TOKEN"];
   if (!token) return;
-  const total = mxTotalCents(o.qty);
+  const currency = o.currency ?? "MXN";
+  const total = currency === "EUR" ? productTotalCents(o.qty) : mxTotalCents(o.qty);
   const body = {
     orderId: o.orderId,
     platform: "xpag",
-    paymentMethod: o.method === "OXXO" ? "boleto" : "pix",
+    paymentMethod: o.method === "OXXO" ? "boleto" : o.method === "BANK_TRANSFER" ? "bank_transfer" : "pix",
     status,
     createdAt: utc(o.createdAt),
     approvedDate: status === "paid" ? utc(approvedAt ?? new Date().toISOString()) : null,
     refundedAt: null,
-    customer: { name: o.name, email: o.email, phone: null, document: null, country: "MX", ip: o.ip ?? null },
-    products: [{ id: "proyector-4k-x10-plus", name: "Proyector 4K Gamer X10 Plus", planId: null, planName: null, quantity: o.qty, priceInCents: mxPriceCents }],
+    customer: { name: o.name, email: o.email, phone: null, document: null, country: currency === "EUR" ? "IT" : "MX", ip: o.ip ?? null },
+    products: [{ id: "proyector-4k-x10-plus", name: "Proyector 4K Gamer X10 Plus", planId: null, planName: null, quantity: o.qty, priceInCents: currency === "EUR" ? productPriceCents : mxPriceCents }],
     trackingParameters: Object.fromEntries(trackingKeys.map(k => [k, o.tracking[k] ?? null])),
-    commission: { totalPriceInCents: total, gatewayFeeInCents: 0, userCommissionInCents: total, currency: "MXN" },
+    commission: { totalPriceInCents: total, gatewayFeeInCents: 0, userCommissionInCents: total, currency },
     isTest: false,
   };
   try {

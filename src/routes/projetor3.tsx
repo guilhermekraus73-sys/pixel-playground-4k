@@ -65,7 +65,7 @@ function Index() {
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState<number | null>(0);
   const [h, m, s] = useCountdown();
-  const buy = () => { window.location.href = localCheckoutUrl(qty); };
+  const buy = () => { window.location.href = localCheckoutUrl(qty, "EUR"); };
 
   return (
     <div lang="it" className="min-h-screen bg-background font-sans text-foreground">

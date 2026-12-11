@@ -40,7 +40,7 @@ export function formatMxn(cents: number) {
 }
 
 // Checkout local (/local) — xpag OXXO/SPEI, MXN
-export function localCheckoutUrl(quantity: number) {
+export function localCheckoutUrl(quantity: number, currency: "MXN" | "EUR" = "MXN") {
   const qty = Math.max(1, Math.floor(quantity));
-  return withCampaign(`/local?qty=${qty}`);
+  return withCampaign(`/local?qty=${qty}${currency === "EUR" ? "&currency=EUR" : ""}`);
 }
