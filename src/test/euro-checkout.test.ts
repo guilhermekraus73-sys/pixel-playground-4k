@@ -25,6 +25,7 @@ it("creates a EUR 12.00 Italian charge and sends EUR amounts to Utmify", async (
   expect(chargeBody).toMatchObject({ currency: "EUR", amount: 24, name: "Test Customer" });
   expect(chargeBody).not.toHaveProperty("method");
   const pendingBody = JSON.parse(pendingCall[1].body);
+  expect(pendingBody).toMatchObject({ status: "waiting_payment", paymentMethod: "unknown" });
   expect(pendingBody.commission).toMatchObject({ currency: "EUR", totalPriceInCents: 2400 });
   expect(pendingBody.products[0].priceInCents).toBe(1200);
   expect(pendingBody.customer).not.toHaveProperty("ip");
@@ -33,7 +34,7 @@ it("creates a EUR 12.00 Italian charge and sends EUR amounts to Utmify", async (
   await sendUtmifyOrder(order, "paid");
   const paidCall = fetchMock.mock.calls[2];
   if (!paidCall) throw new Error("Missing paid update");
-  expect(JSON.parse(paidCall[1].body)).toMatchObject({ status: "paid", commission: { currency: "EUR", totalPriceInCents: 2400 } });
+  expect(JSON.parse(paidCall[1].body)).toMatchObject({ status: "paid", paymentMethod: "unknown", commission: { currency: "EUR", totalPriceInCents: 2400 } });
 });
 
 it("rejects Mexican payment methods for EUR before contacting xpag", async () => {

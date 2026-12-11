@@ -36,7 +36,8 @@ export async function sendUtmifyOrder(o: UtmifyOrder, status: "waiting_payment" 
   const body = {
     orderId: o.orderId,
     platform: "xpag",
-    paymentMethod: o.method === "OXXO" ? "boleto" : o.method === "BANK_TRANSFER" ? "bank_transfer" : "pix",
+    // Utmify has no bank_transfer enum; unknown preserves a EUR transfer without mislabeling it as Pix.
+    paymentMethod: o.method === "OXXO" ? "boleto" : o.method === "BANK_TRANSFER" ? "unknown" : "pix",
     status,
     createdAt: utc(o.createdAt),
     approvedDate: status === "paid" ? utc(approvedAt ?? new Date().toISOString()) : null,

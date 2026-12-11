@@ -34,3 +34,8 @@
 - [x] Confirm the replacement Utmify credential is accepted using a submission that is not saved.
 - [x] Stop sending a null buyer ip, which the Utmify orders API rejects outright.
 - [ ] Resend the last pending xpag sale (Omar) to Utmify — blocked: waiting for the charge's order code and amount from the xpag panel.
+
+# Euro pending notification rejection
+- [x] Identify the published rejection: Utmify does not accept bank_transfer as paymentMethod.
+- [x] Replace the rejected method for pending and paid EUR notifications; 26 tests pass and both statuses return HTTP 200 SUCCESS from Utmify with isTest=true.
+- [ ] Recover the euro sale from 19:55 — blocked: waiting for its xpag webhook_url with original order and campaign details.
