@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LoaderCircle, LockKeyhole, CreditCard, Landmark, Check, ArrowRight } from "lucide-react";
+import { LoaderCircle, LockKeyhole, CreditCard, Landmark, Check, ArrowRight, ShieldCheck, Truck } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
@@ -193,6 +193,10 @@ function Checkout() {
               <div className="flex items-end justify-between gap-3 pt-4"><span className="font-bold">{c.total}</span><span className="shrink-0 text-xl font-extrabold text-primary sm:text-2xl">{total}</span></div>
               <p className="mt-1 text-sm text-muted-foreground">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4 text-xs font-semibold text-muted-foreground">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <SpeiLogo small />} {!potes && <CardLogo small />}</div>
+              <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm leading-relaxed">
+                <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-2.5"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="min-w-0 text-muted-foreground"><strong className="text-foreground">{c.reassurance.title}. </strong>{c.reassurance.description}</p></div>
+                <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-2.5"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="min-w-0 text-muted-foreground">{c.reassurance.delivery}</p></div>
+              </div>
             </aside>
         </div>
         <p className="mt-7 text-center text-xs text-muted-foreground">{method === "card" ? <><LockKeyhole className="mr-1 inline h-3 w-3" />{c.secure.replace("🔒 ", "")}</> : <>{c.powered} <b className="italic text-foreground">xpag</b></>}</p>
