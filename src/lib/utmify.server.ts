@@ -1,10 +1,11 @@
 // Sends /local (xpag) orders to the Utmify orders API so sales show up with their campaign UTMs.
-import { mxPriceCents, mxTotalCents, italianPriceCents, italianTotalCents } from "@/lib/product-price";
+import { localUnitCents, localTotalCents, type CheckoutProduct } from "@/lib/product-price";
 
 export type UtmifyOrder = {
   orderId: string;
   method: "OXXO" | "SPEI" | "BANK_TRANSFER";
   currency?: "MXN" | "EUR";
+  product?: CheckoutProduct;
   name: string;
   email: string;
   qty: number;
@@ -28,7 +29,8 @@ export async function sendUtmifyOrder(o: UtmifyOrder, status: "waiting_payment" 
   const token = process.env["UTMIFY_API_TOKEN"];
   if (!token) return;
   const currency = o.currency ?? "MXN";
-  const total = currency === "EUR" ? italianTotalCents(o.qty) : mxTotalCents(o.qty);
+  const product = o.product ?? "proyector";
+  const total = localTotalCents(product, currency, o.qty);
   const body = {
     orderId: o.orderId,
     platform: "xpag",
@@ -38,7 +40,7 @@ export async function sendUtmifyOrder(o: UtmifyOrder, status: "waiting_payment" 
     approvedDate: status === "paid" ? utc(approvedAt ?? new Date().toISOString()) : null,
     refundedAt: null,
     customer: { name: o.name, email: o.email, phone: null, document: null, country: currency === "EUR" ? "IT" : "MX", ip: o.ip ?? null },
-    products: [{ id: "proyector-4k-x10-plus", name: "Proyector 4K Gamer X10 Plus", planId: null, planName: null, quantity: o.qty, priceInCents: currency === "EUR" ? italianPriceCents : mxPriceCents }],
+    products: [{ ...(product === "potes" ? { id: "maxlock-24-piezas", name: "MaxLock Contenedores Herméticos 24 piezas" } : { id: "proyector-4k-x10-plus", name: "Proyector 4K Gamer X10 Plus" }), planId: null, planName: null, quantity: o.qty, priceInCents: localUnitCents(product, currency) }],
     trackingParameters: Object.fromEntries(trackingKeys.map(k => [k, o.tracking[k] ?? null])),
     commission: { totalPriceInCents: total, gatewayFeeInCents: 0, userCommissionInCents: total, currency },
     isTest: false,

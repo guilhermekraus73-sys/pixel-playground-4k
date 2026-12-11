@@ -64,3 +64,10 @@ describe("Mexico card checkout link", () => {
     expect(projectorCheckoutUrl(2)).toContain("50252930089057:2");
   });
 });
+
+import { localTotalCents, localUnitCents, mxPriceCents as mxProjector } from "@/lib/product-price";
+it("charges MXN 199 per 24-piece MaxLock kit at /local without changing the projector", () => {
+  expect(localUnitCents("potes", "MXN")).toBe(19900);
+  expect(localTotalCents("potes", "MXN", 2)).toBe(39800);
+  expect(localUnitCents("proyector", "MXN")).toBe(mxProjector);
+});

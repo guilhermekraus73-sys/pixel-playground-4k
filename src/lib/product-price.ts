@@ -52,7 +52,22 @@ export const mxCardCheckoutUrl = (quantity: number) =>
   withCampaign(`https://qqs5hg-h4.myshopify.com/cart/51464397717601:${quantity}?channel=buy_button`);
 
 // Checkout local (/local) — xpag OXXO/SPEI, MXN
-export function localCheckoutUrl(quantity: number, currency: "MXN" | "EUR" = "MXN") {
+export function localCheckoutUrl(quantity: number, currency: "MXN" | "EUR" = "MXN", product: CheckoutProduct = "proyector") {
   const qty = Math.max(1, Math.floor(quantity));
-  return withCampaign(`/local?qty=${qty}${currency === "EUR" ? "&currency=EUR" : ""}`);
+  return withCampaign(`/local?qty=${qty}${currency === "EUR" ? "&currency=EUR" : ""}${product === "potes" ? "&product=potes" : ""}`);
+}
+
+// Contenedores herméticos MaxLock 24 piezas (/potes) — MXN only, paid through /local (xpag).
+export const potesPriceCents = 19900;
+export const potesOriginalPriceCents = 39900;
+export const potesDiscountPercent = Math.round(((potesOriginalPriceCents - potesPriceCents) / potesOriginalPriceCents) * 100);
+
+export type CheckoutProduct = "proyector" | "potes";
+/** Unit price charged by /local for a product in a currency. */
+export function localUnitCents(product: CheckoutProduct, currency: "MXN" | "EUR") {
+  if (product === "potes") return potesPriceCents;
+  return currency === "EUR" ? italianPriceCents : mxPriceCents;
+}
+export function localTotalCents(product: CheckoutProduct, currency: "MXN" | "EUR", quantity: number) {
+  return localUnitCents(product, currency) * quantity;
 }

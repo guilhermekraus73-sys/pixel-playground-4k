@@ -48,6 +48,7 @@ export type CheckoutCopy = {
   accept: string;
   powered: string;
   product: string;
+  potesProduct: string;
 };
 
 export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
@@ -101,6 +102,7 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     accept: "ACEPTAMOS",
     powered: "Pago procesado por",
     product: "Proyector 4K Gamer X10 Plus",
+    potesProduct: "MaxLock® Contenedores Herméticos · 24 piezas",
   },
   it: {
     headTitle: "Checkout | Proiettore 4K Gamer",
@@ -152,5 +154,6 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     accept: "ACCETTIAMO",
     powered: "Pagamento gestito da",
     product: "Proiettore 4K Gamer X10 Plus",
+    potesProduct: "MaxLock® Contenitori ermetici · 24 pezzi",
   },
 };

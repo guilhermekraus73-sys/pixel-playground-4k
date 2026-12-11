@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { formatEuro, formatMxn, mxPriceCents, mxTotalCents, italianPriceCents, italianTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
+import { formatEuro, formatMxn, localUnitCents, localTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
+import potesImg from "@/assets/potes-kit-24.png.asset.json";
 import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
@@ -11,7 +12,8 @@ const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09
 export const Route = createFileRoute("/local")({
   validateSearch: (search: Record<string, unknown>) => {
     const q = Number(search["qty"]);
-    return { qty: Number.isFinite(q) && q >= 1 ? Math.floor(q) : 1, currency: search["currency"] === "EUR" ? "EUR" as const : "MXN" as const };
+    return { qty: Number.isFinite(q) && q >= 1 ? Math.floor(q) : 1, product: search["product"] === "potes" ? "potes" as const : "proyector" as const,
+      currency: search["currency"] === "EUR" && search["product"] !== "potes" ? "EUR" as const : "MXN" as const };
   },
   head: ({ match }) => {
     const copy = checkoutCopy[checkoutLangForCurrency(match.search["currency"])];
@@ -33,7 +35,7 @@ type Method = "oxxo" | "spei" | "card" | "bank";
 function readTracking() {
   const out: Record<string, string> = {};
   try { Object.assign(out, JSON.parse(sessionStorage.getItem("hiper-campaign-v1") || "{}")); } catch { /* no stored campaign */ }
-  new URLSearchParams(window.location.search).forEach((v, k) => { if (k !== "qty" && k !== "currency") out[k] = v.slice(0, 500); });
+  new URLSearchParams(window.location.search).forEach((v, k) => { if (k !== "qty" && k !== "currency" && k !== "product") out[k] = v.slice(0, 500); });
   return out;
 }
 
@@ -79,7 +81,8 @@ function Step({ n, label, state }: { n: number; label: string; state: "done" | "
 }
 
 function Checkout() {
-  const { qty, currency } = Route.useSearch();
+  const { qty, currency, product } = Route.useSearch();
+  const potes = product === "potes";
   const euro = currency === "EUR";
   const lang = checkoutLangForCurrency(currency);
   const c = checkoutCopy[lang];
@@ -91,7 +94,7 @@ function Checkout() {
   const charge = useServerFn(startXpagCharge);
   const pay = useMutation({ mutationFn: charge, onSuccess: (r) => { if (r.ok) setStep(3); } });
   const result = pay.data;
-  const total = format(euro ? italianTotalCents(qty) : mxTotalCents(qty));
+  const total = format(localTotalCents(product, currency, qty));
   const st = (n: number) => (step > n ? "done" : step === n ? "active" : "todo");
   const input = "w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3.5 outline-none focus:border-gray-900";
 
@@ -127,7 +130,7 @@ function Checkout() {
                   <button onClick={() => setStep(1)} className="rounded-xl bg-gray-900 px-4 py-2 text-sm text-gray-300">{c.back}</button>
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {(euro ? ["bank", "card"] as const : ["oxxo", "spei", "card"] as const).map((m) => (
+                  {(euro ? ["bank", "card"] as const : potes ? ["oxxo", "spei"] as const : ["oxxo", "spei", "card"] as const).map((m) => (
                     <button key={m} onClick={() => setMethod(m)} className={`relative flex flex-col items-center gap-3 rounded-2xl border p-6 ${method === m ? "border-2 border-gray-900 bg-white" : "border-gray-200 bg-gray-50"}`}>
                       {method === m && <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs text-white">✓</span>}
                       {m === "oxxo" ? <OxxoLogo /> : m === "spei" ? <SpeiLogo /> : m === "bank" ? <EuFlag className="h-12 w-12" /> : <CardLogo />}
@@ -139,7 +142,7 @@ function Checkout() {
                 <p className="rounded-xl bg-gray-100 p-4 text-sm text-gray-600">ⓘ {c.methodNotes[method]}</p>
                 {result && !result.ok && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{result.error}</p>}
                 {pay.isError && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{c.payError}</p>}
-                <button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)) : pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : method === "oxxo" ? "OXXO" : "SPEI", currency, name, email, qty, tracking: readTracking() } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? c.generating : c.pay(total)}</button>
+                <button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)) : pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : method === "oxxo" ? "OXXO" : "SPEI", currency, product, name, email, qty, tracking: readTracking() } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? c.generating : c.pay(total)}</button>
               </div>
             )}
             {step === 3 && result?.ok && (
@@ -175,13 +178,13 @@ function Checkout() {
             <aside className="order-1 h-fit rounded-3xl bg-white p-6 shadow-sm md:order-2">
               <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{c.summary}</h2><span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">{c.secure}</span></div>
               <div className="mt-4 flex items-center gap-3 border-b border-gray-200 pb-4">
-                <img src={IMG} alt="" className="h-14 w-14 rounded-xl border object-contain" />
-                <div className="flex-1"><p className="font-bold">{c.product}</p><p className="text-sm text-gray-500">{qty} × {format(euro ? italianPriceCents : mxPriceCents)}</p></div>
+                <img src={potes ? potesImg.url : IMG} alt="" className="h-14 w-14 rounded-xl border object-contain" />
+                <div className="flex-1"><p className="font-bold">{potes ? c.potesProduct : c.product}</p><p className="text-sm text-gray-500">{qty} × {format(localUnitCents(product, currency))}</p></div>
               </div>
               <div className="flex justify-between border-b border-dashed border-gray-200 py-4 text-gray-600"><span>{c.subtotal}</span><b className="text-gray-900">{total}</b></div>
               <div className="flex items-end justify-between pt-4"><span className="font-bold">{c.total}</span><span className="text-2xl font-extrabold">{total}</span></div>
               <p className="mt-1 text-sm text-gray-500">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
-              <div className="mt-4 flex items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <><OxxoLogo small /><SpeiLogo small /></>} <CardLogo small /></div>
+              <div className="mt-4 flex items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <><OxxoLogo small /><SpeiLogo small /></>} {!potes && <CardLogo small />}</div>
             </aside>
         </div>
         <p className="mt-8 text-center text-sm text-gray-500">{c.powered} <b className="italic text-gray-900">xpag</b></p>
