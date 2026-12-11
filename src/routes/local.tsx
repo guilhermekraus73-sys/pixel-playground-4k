@@ -74,7 +74,7 @@ function Checkout() {
           <Step n={3} label="Confirmación" state={st(3)} />
         </div>
 
-        <div className={`grid gap-6 ${step > 1 ? "md:grid-cols-[1fr_380px]" : "mx-auto max-w-2xl"}`}>
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_380px]">
           <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-10">
             {step === 1 && (
               <form onSubmit={(e) => { e.preventDefault(); setStep(2); }} className="space-y-5">
@@ -134,7 +134,6 @@ function Checkout() {
             )}
           </div>
 
-          {step > 1 && (
             <aside className="h-fit rounded-3xl bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between"><h2 className="text-lg font-bold">Resumen del pedido</h2><span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">🔒 Conexión segura</span></div>
               <div className="mt-4 flex items-center gap-3 border-b border-gray-200 pb-4">
@@ -146,7 +145,6 @@ function Checkout() {
               <p className="mt-1 text-sm text-gray-500">{method === "card" ? "TARJETA" : method.toUpperCase()} · MXN</p>
               <div className="mt-4 flex items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">ACEPTAMOS <OxxoLogo small /> <SpeiLogo small /> <CardLogo small /></div>
             </aside>
-          )}
         </div>
         <p className="mt-8 text-center text-sm text-gray-500">Pago procesado por <b className="italic text-gray-900">xpag</b></p>
       </div>
