@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { formatEuro, formatMxn, mxPriceCents, mxTotalCents, italianPriceCents, italianTotalCents, projectorCheckoutUrl } from "@/lib/product-price";
+import { formatEuro, formatMxn, mxPriceCents, mxTotalCents, italianPriceCents, italianTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
 import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
@@ -139,7 +139,7 @@ function Checkout() {
                 <p className="rounded-xl bg-gray-100 p-4 text-sm text-gray-600">ⓘ {c.methodNotes[method]}</p>
                 {result && !result.ok && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{result.error}</p>}
                 {pay.isError && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{c.payError}</p>}
-                <button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(projectorCheckoutUrl(qty)) : pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : method === "oxxo" ? "OXXO" : "SPEI", currency, name, email, qty, tracking: readTracking() } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? c.generating : c.pay(total)}</button>
+                <button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)) : pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : method === "oxxo" ? "OXXO" : "SPEI", currency, name, email, qty, tracking: readTracking() } })} className="w-full rounded-2xl bg-gray-900 py-4 font-bold text-white disabled:opacity-60">{pay.isPending ? c.generating : c.pay(total)}</button>
               </div>
             )}
             {step === 3 && result?.ok && (

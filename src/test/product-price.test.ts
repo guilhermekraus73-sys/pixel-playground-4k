@@ -52,3 +52,15 @@ describe("Mexico checkout route", () => {
     expect(localCheckoutUrl(0)).toMatch(/\/local\?qty=1$/);
   });
 });
+
+import { mxCardCheckoutUrl, projectorCheckoutUrl } from "@/lib/product-price";
+describe("Mexico card checkout link", () => {
+  it("uses the MXN Shopify cart item with the chosen quantity", () => {
+    expect(mxCardCheckoutUrl(1)).toContain("/cart/51464397717601:1?channel=buy_button");
+    expect(mxCardCheckoutUrl(3)).toContain("/cart/51464397717601:3?channel=buy_button");
+  });
+  it("does not reuse the euro projector cart item", () => {
+    expect(mxCardCheckoutUrl(2)).not.toContain("50252930089057");
+    expect(projectorCheckoutUrl(2)).toContain("50252930089057:2");
+  });
+});

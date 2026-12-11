@@ -47,6 +47,9 @@ export function mxTotalCents(quantity: number) {
 export function formatMxn(cents: number) {
   return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`;
 }
+// Card / Apple Pay / Google Pay for the Mexico offer: Shopify cart item priced in MXN.
+export const mxCardCheckoutUrl = (quantity: number) =>
+  withCampaign(`https://qqs5hg-h4.myshopify.com/cart/51464397717601:${quantity}?channel=buy_button`);
 
 // Checkout local (/local) — xpag OXXO/SPEI, MXN
 export function localCheckoutUrl(quantity: number, currency: "MXN" | "EUR" = "MXN") {
