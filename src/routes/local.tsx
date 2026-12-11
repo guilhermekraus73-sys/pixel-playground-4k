@@ -75,7 +75,7 @@ function Checkout() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-10">
+          <div className="order-2 rounded-3xl bg-white p-6 shadow-sm sm:p-10 md:order-1">
             {step === 1 && (
               <form onSubmit={(e) => { e.preventDefault(); setStep(2); }} className="space-y-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -134,7 +134,7 @@ function Checkout() {
             )}
           </div>
 
-            <aside className="h-fit rounded-3xl bg-white p-6 shadow-sm">
+            <aside className="order-1 h-fit rounded-3xl bg-white p-6 shadow-sm md:order-2">
               <div className="flex items-center justify-between"><h2 className="text-lg font-bold">Resumen del pedido</h2><span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">🔒 Conexión segura</span></div>
               <div className="mt-4 flex items-center gap-3 border-b border-gray-200 pb-4">
                 <img src={IMG} alt="" className="h-14 w-14 rounded-xl border object-contain" />
