@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { productPriceCents, productTotalCents, installmentCents, retroPriceCents, retroTotalCents } from "@/lib/product-price";
+import { productPriceCents, productTotalCents, installmentCents, retroPriceCents, retroTotalCents, italianPriceCents, italianTotalCents, italianInstallmentCents } from "@/lib/product-price";
+
+it("charges €12 per Italian projector without changing other euro offers", () => {
+  expect(italianPriceCents).toBe(1200);
+  expect(italianTotalCents(1)).toBe(1200);
+  expect(italianTotalCents(2)).toBe(2400);
+  expect(italianInstallmentCents).toEqual([400, 400, 400]);
+  expect(productPriceCents).toBe(2990);
+  expect(retroPriceCents).toBe(2990);
+});
 
 describe("Projector price", () => {
   it("charges €29.90 per projector", () => {

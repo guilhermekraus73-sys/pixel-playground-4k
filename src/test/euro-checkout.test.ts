@@ -10,29 +10,29 @@ import { decodeOrder, sendUtmifyOrder } from "@/lib/utmify.server";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-it("creates a EUR 29.90 Italian charge and sends EUR amounts to Utmify", async () => {
+it("creates a EUR 12.00 Italian charge and sends EUR amounts to Utmify", async () => {
   vi.stubEnv("XPAG_CLIENT_ID", "test-id");
   vi.stubEnv("XPAG_CLIENT_SECRET", "test-secret");
   vi.stubEnv("UTMIFY_API_TOKEN", "test-token");
-  const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, amount: 59.8, transaction_id: "test-transaction", request_number: "test-reference", payee_data: { iban: "DE89370400440532013000", bic: "COBADEFFXXX", bank: "Test Bank", beneficiary_name: "Test Beneficiary" } }))).mockResolvedValue(new Response("{}"));
+  const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, amount: 24, transaction_id: "test-transaction", request_number: "test-reference", payee_data: { iban: "DE89370400440532013000", bic: "COBADEFFXXX", bank: "Test Bank", beneficiary_name: "Test Beneficiary" } }))).mockResolvedValue(new Response("{}"));
   vi.stubGlobal("fetch", fetchMock);
   const result = await startXpagCharge({ data: { method: "BANK_TRANSFER", currency: "EUR", name: "Test Customer", email: "test@example.com", qty: 2 } });
-  expect(result).toMatchObject({ ok: true, method: "BANK_TRANSFER", amount: 59.8, iban: "DE89370400440532013000" });
+  expect(result).toMatchObject({ ok: true, method: "BANK_TRANSFER", amount: 24, iban: "DE89370400440532013000" });
   const chargeCall = fetchMock.mock.calls[0];
   const pendingCall = fetchMock.mock.calls[1];
   if (!chargeCall || !pendingCall) throw new Error("Missing charge or Utmify request");
   const chargeBody = JSON.parse(chargeCall[1].body);
-  expect(chargeBody).toMatchObject({ currency: "EUR", amount: 59.8, name: "Test Customer" });
+  expect(chargeBody).toMatchObject({ currency: "EUR", amount: 24, name: "Test Customer" });
   expect(chargeBody).not.toHaveProperty("method");
   const pendingBody = JSON.parse(pendingCall[1].body);
-  expect(pendingBody.commission).toMatchObject({ currency: "EUR", totalPriceInCents: 5980 });
-  expect(pendingBody.products[0].priceInCents).toBe(2990);
+  expect(pendingBody.commission).toMatchObject({ currency: "EUR", totalPriceInCents: 2400 });
+  expect(pendingBody.products[0].priceInCents).toBe(1200);
   const order = decodeOrder(new URL(chargeBody.webhook_url).searchParams.get("o"));
   if (!order) throw new Error("Missing webhook context");
   await sendUtmifyOrder(order, "paid");
   const paidCall = fetchMock.mock.calls[2];
   if (!paidCall) throw new Error("Missing paid update");
-  expect(JSON.parse(paidCall[1].body)).toMatchObject({ status: "paid", commission: { currency: "EUR", totalPriceInCents: 5980 } });
+  expect(JSON.parse(paidCall[1].body)).toMatchObject({ status: "paid", commission: { currency: "EUR", totalPriceInCents: 2400 } });
 });
 
 it("rejects Mexican payment methods for EUR before contacting xpag", async () => {

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { discountPercent, formatEuro, installmentCents, originalPriceCents, productPriceCents, localCheckoutUrl, savingsCents } from "@/lib/product-price";
+import { italianDiscountPercent as discountPercent, formatEuro, italianInstallmentCents as installmentCents, originalPriceCents, italianPriceCents as productPriceCents, localCheckoutUrl, italianSavingsCents as savingsCents } from "@/lib/product-price";
 
 const IMG = [
   "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238",

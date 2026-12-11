@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { formatEuro, formatMxn, mxPriceCents, mxTotalCents, productPriceCents, productTotalCents, projectorCheckoutUrl } from "@/lib/product-price";
+import { formatEuro, formatMxn, mxPriceCents, mxTotalCents, italianPriceCents, italianTotalCents, projectorCheckoutUrl } from "@/lib/product-price";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
 
@@ -63,7 +63,7 @@ function Checkout() {
   const charge = useServerFn(startXpagCharge);
   const pay = useMutation({ mutationFn: charge, onSuccess: (r) => { if (r.ok) setStep(3); } });
   const result = pay.data;
-  const total = format(euro ? productTotalCents(qty) : mxTotalCents(qty));
+  const total = format(euro ? italianTotalCents(qty) : mxTotalCents(qty));
   const st = (n: number) => (step > n ? "done" : step === n ? "active" : "todo");
   const input = "w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3.5 outline-none focus:border-gray-900";
 
@@ -147,7 +147,7 @@ function Checkout() {
               <div className="flex items-center justify-between"><h2 className="text-lg font-bold">Resumen del pedido</h2><span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">🔒 Conexión segura</span></div>
               <div className="mt-4 flex items-center gap-3 border-b border-gray-200 pb-4">
                 <img src={IMG} alt="" className="h-14 w-14 rounded-xl border object-contain" />
-                <div className="flex-1"><p className="font-bold">Proyector 4K Gamer X10 Plus</p><p className="text-sm text-gray-500">{qty} × {format(euro ? productPriceCents : mxPriceCents)}</p></div>
+                <div className="flex-1"><p className="font-bold">Proyector 4K Gamer X10 Plus</p><p className="text-sm text-gray-500">{qty} × {format(euro ? italianPriceCents : mxPriceCents)}</p></div>
               </div>
               <div className="flex justify-between border-b border-dashed border-gray-200 py-4 text-gray-600"><span>Subtotal</span><b className="text-gray-900">{total}</b></div>
               <div className="flex items-end justify-between pt-4"><span className="font-bold">Total</span><span className="text-2xl font-extrabold">{total}</span></div>

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { mxTotalCents, productTotalCents } from "@/lib/product-price";
+import { mxTotalCents, italianTotalCents } from "@/lib/product-price";
 import { createXpagCharge } from "./xpag.server";
 import { encodeOrder, sendUtmifyOrder, type UtmifyOrder } from "./utmify.server";
 
@@ -19,7 +19,7 @@ export const startXpagCharge = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const host = getRequestHeader("x-forwarded-host") ?? getRequestHeader("host");
     // Amount always comes from the shared price module, never from the browser.
-    const amount = (data.currency === "EUR" ? productTotalCents(data.qty) : mxTotalCents(data.qty)) / 100;
+    const amount = (data.currency === "EUR" ? italianTotalCents(data.qty) : mxTotalCents(data.qty)) / 100;
     const order: UtmifyOrder = {
       orderId: `PROY-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       method: data.method, currency: data.currency, name: data.name, email: data.email, qty: data.qty,

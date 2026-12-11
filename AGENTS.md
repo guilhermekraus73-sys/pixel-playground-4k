@@ -29,7 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Keep product amounts in the browser-safe `src/lib/product-price.ts` module in integer cents so displays and quantity totals stay consistent.
+- Keep product amounts in the browser-safe `src/lib/product-price.ts` module in integer cents; use the separate Italian price helpers for /projetor3, EUR xpag charges and Utmify so changing that offer does not change other projector pages.
 - Use CDN asset pointers for uploaded product photos and preserve their proportions with object-contain so the full product remains visible.
 - Keep the retro game and console image catalog in a browser-safe module with CDN pointers so gallery content stays separate from page layout.
 - Keep localized projector pages at separate explicit routes using the shared price and checkout helpers so translations cannot change purchase amounts or destinations.

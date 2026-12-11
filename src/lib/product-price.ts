@@ -10,6 +10,15 @@ export function productTotalCents(quantity: number) {
   return productPriceCents * quantity;
 }
 
+// Italian projector (/projetor3) and its EUR checkout.
+export const italianPriceCents = 1200;
+export const italianSavingsCents = originalPriceCents - italianPriceCents;
+export const italianDiscountPercent = Math.round((italianSavingsCents / originalPriceCents) * 100);
+export const italianInstallmentCents = [400, 400, 400] as const;
+export function italianTotalCents(quantity: number) {
+  return italianPriceCents * quantity;
+}
+
 export function formatEuro(cents: number) {
   return `€${(cents / 100).toFixed(2).replace(".", ",")}`;
 }
