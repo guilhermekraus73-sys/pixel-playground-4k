@@ -27,11 +27,11 @@ export const retroCheckoutUrl = (quantity: number) =>
   withCampaign(`https://qqs5hg-h4.myshopify.com/cart/50253752172641:${quantity}?channel=buy_button`);
 
 // Proyector México (/projetor4) — MXN
-export const mxPriceCents = 33498;
+export const mxPriceCents = 19700;
 export const mxOriginalPriceCents = 87400;
 export const mxSavingsCents = mxOriginalPriceCents - mxPriceCents;
 export const mxDiscountPercent = Math.round((mxSavingsCents / mxOriginalPriceCents) * 100);
-export const mxInstallmentCents = [11166, 11166, 11166] as const;
+export const mxInstallmentCents = [6567, 6567, 6566] as const;
 export function mxTotalCents(quantity: number) {
   return mxPriceCents * quantity;
 }

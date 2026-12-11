@@ -12,7 +12,15 @@ export const Route = createFileRoute("/local")({
     const q = Number(search["qty"]);
     return { qty: Number.isFinite(q) && q >= 1 ? Math.floor(q) : 1 };
   },
-  head: () => ({ meta: [{ title: "Checkout | Proyector 4K Gamer" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Checkout México | Proyector 4K Gamer" },
+    { name: "description", content: `Completa tu pedido del Proyector 4K Gamer por ${formatMxn(mxPriceCents)} con OXXO, SPEI o tarjeta.` },
+    { property: "og:title", content: "Checkout México | Proyector 4K Gamer" },
+    { property: "og:description", content: `Completa tu pedido del Proyector 4K Gamer por ${formatMxn(mxPriceCents)}.` },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: Checkout,
 });
 
