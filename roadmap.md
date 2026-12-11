@@ -3,6 +3,10 @@
 - [x] Verify both languages in the browser and with copy tests.
 - [x] Put the EU flag on the euro bank-transfer payment option and its confirmation.
 
+# Mobile payment presentation
+- [x] Center payment options and generated instructions for all products using /local.
+- [x] Verify mobile OXXO/SPEI instructions for both products and preserve the EUR checkout with simulated payment responses (no real charges).
+
 # Sales measurement
 - [x] Add visitor consent, localized privacy details and gated Utmify scripts to all pages.
 - [x] Preserve permitted campaign parameters in both Shopify purchase links and test consent/withdrawal.

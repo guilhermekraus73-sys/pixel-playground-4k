@@ -39,3 +39,4 @@ use the editor.
 - The /local checkout speaks the language of its currency (src/lib/checkout-copy.ts): EUR is Italian, MXN is Spanish. Copy lives only in that module and never carries prices or destinations.
 - /local orders go to Utmify (src/lib/utmify.server.ts): waiting_payment when the charge is created, paid/refused from the verified xpag webhook; order context travels base64 in the webhook URL query because there is no database.
 - /local takes a product param (proyector|potes); unit prices come from localUnitCents in product-price.ts so the server and Utmify charge the right product. potes is MXN only and has no card option until a Shopify link exists.
+- Keep payment presentation shared in /local for every product; on mobile show the summary first before payment generation and generated instructions first afterward, so payment codes remain easy to find.
