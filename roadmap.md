@@ -25,3 +25,7 @@
 - [x] Add phone and full shipping address to the existing single-screen checkout in Spanish and Italian.
 - [x] Preserve shipping details with xpag order context and prefill them in Shopify card checkout.
 - [x] Verify required fields, payment submission, and mobile layout using simulated payments and intercepted card redirects.
+
+# Shared checkout for remaining products
+- [x] Connect Game Retrô Ultra, /projetor and /proyector to /local while retaining their EUR 29.90 prices, languages and Shopify card destinations.
+- [x] Verify all three entry points, quantity controls and card redirects; test server-side amounts with simulated responses.

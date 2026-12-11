@@ -5,9 +5,10 @@ import { LoaderCircle, LockKeyhole, CreditCard, Landmark, Check, ArrowRight, Shi
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { formatEuro, formatMxn, localUnitCents, localOriginalUnitCents, localTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
+import { formatEuro, formatMxn, localUnitCents, localOriginalUnitCents, localTotalCents, localCardCheckoutUrl, checkoutProducts, isStandardEuroProduct } from "@/lib/product-price";
 import potesImg from "@/assets/potes-kit-24.png.asset.json";
-import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
+import retroImg from "@/assets/retro_complete_set.png.asset.json";
+import { copyForCheckout, checkoutLangForCurrency } from "@/lib/checkout-copy";
 import { checkoutMethods, initialCheckoutMethod, requiresLocalDetails, type CheckoutMethod } from "@/lib/checkout-methods";
 import type { CheckoutShipping } from "@/lib/checkout-shipping";
 
@@ -16,11 +17,12 @@ const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09
 export const Route = createFileRoute("/local")({
   validateSearch: (search: Record<string, unknown>) => {
     const q = Number(search["qty"]);
-    return { qty: Number.isFinite(q) && q >= 1 ? Math.floor(q) : 1, product: search["product"] === "potes" ? "potes" as const : "proyector" as const,
-      currency: search["currency"] === "EUR" && search["product"] !== "potes" ? "EUR" as const : "MXN" as const };
+    const product = checkoutProducts.find((value) => value === search["product"]) ?? "proyector";
+    return { qty: Number.isFinite(q) && q >= 1 ? Math.min(10, Math.floor(q)) : 1, product,
+      currency: isStandardEuroProduct(product) || (search["currency"] === "EUR" && product !== "potes") ? "EUR" as const : "MXN" as const };
   },
   head: ({ match }) => {
-    const copy = checkoutCopy[checkoutLangForCurrency(match.search["currency"])];
+    const copy = copyForCheckout(match.search.currency, match.search.product);
     return { meta: [
       { title: copy.headTitle },
       { name: "description", content: copy.headDescription },
@@ -75,8 +77,8 @@ function Checkout() {
   const { qty, currency, product } = search;
   const potes = product === "potes";
   const euro = currency === "EUR";
-  const lang = checkoutLangForCurrency(currency);
-  const c = checkoutCopy[lang];
+  const lang = checkoutLangForCurrency(currency, product);
+  const c = copyForCheckout(currency, product);
   const format = euro ? formatEuro : formatMxn;
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
@@ -96,7 +98,7 @@ function Checkout() {
   const total = format(localTotalCents(product, currency, qty));
   const input = "h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/15";
   const submitPayment = () => {
-    if (method === "card") { window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)); return; }
+    if (method === "card") { const url = localCardCheckoutUrl(product, currency, qty); if (url) window.location.assign(url); return; }
     pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, shipping, qty, tracking: readTracking() } });
   };
 
@@ -104,7 +106,7 @@ function Checkout() {
     <div lang={lang} className={`theme-checkout min-h-screen bg-muted font-sans text-foreground ${potes ? "theme-checkout-potes" : ""}`}>
       <header className="border-b border-border bg-background">
         <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:py-5">
-          <span className="min-w-0 truncate text-lg font-extrabold">{potes ? "MaxLock®" : euro ? "Proiettore 4K Gamer" : "Proyector 4K Gamer"}</span>
+          <span className="min-w-0 truncate text-lg font-extrabold">{potes ? "MaxLock®" : c.product}</span>
           <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-semibold text-muted-foreground sm:text-xs"><LockKeyhole className="h-3.5 w-3.5" />{c.secure.replace("🔒 ", "")}</span>
         </div>
       </header>
@@ -147,9 +149,9 @@ function Checkout() {
                         <span className="mb-2 block text-sm font-bold">{c.shippingFields[field]} <span className="text-destructive">*</span></span>
                         <input required type={field === "phone" ? "tel" : "text"} inputMode={field === "postalCode" ? "numeric" : field === "phone" ? "tel" : "text"}
                           autoComplete={field === "phone" ? "tel" : field === "postalCode" ? "postal-code" : field === "street" ? "address-line1" : field === "neighborhood" ? "address-line2" : field === "city" ? "address-level2" : field === "state" ? "address-level1" : "off"}
-                          pattern={field === "postalCode" ? "[0-9]{5}" : field === "phone" ? "[+0-9 ()-]{7,25}" : undefined}
+                          pattern={field === "postalCode" ? lang === "pt" ? "[0-9]{4}-[0-9]{3}" : "[0-9]{5}" : field === "phone" ? "[+0-9 ()-]{7,25}" : undefined}
                           minLength={field === "street" || field === "city" || field === "state" ? 2 : 1}
-                          maxLength={field === "postalCode" ? 5 : field === "phone" ? 25 : field === "number" ? 20 : field === "street" ? 150 : 100}
+                          maxLength={field === "postalCode" ? (lang === "pt" ? 8 : 5) : field === "phone" ? 25 : field === "number" ? 20 : field === "street" ? 150 : 100}
                           value={shipping[field]} onChange={(e) => setShipping((previous) => ({ ...previous, [field]: e.target.value }))} className={input} />
                       </label>
                     ))}
@@ -192,7 +194,7 @@ function Checkout() {
             <aside className={`min-w-0 bg-background p-4 sm:p-5 md:sticky md:top-6 md:order-2 ${step === 3 ? "order-2" : "order-1"}`}>
               <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground sm:text-sm">{c.summary}</h2>
               <div className="mt-3 flex items-center gap-3 border-b border-border pb-3">
-                <img src={potes ? potesImg.url : IMG} alt="" className="h-12 w-12 shrink-0 rounded-lg border object-contain" />
+                <img src={potes ? potesImg.url : product === "retro" ? retroImg.url : IMG} alt="" className="h-12 w-12 shrink-0 rounded-lg border object-contain" />
                 <div className="min-w-0 flex-1"><p className="text-sm font-bold leading-snug">{potes ? c.potesProduct : c.product}</p><p className="text-xs text-muted-foreground"><span className="line-through">{format(localOriginalUnitCents(product, currency))}</span> <b className="text-primary">{format(localUnitCents(product, currency))}</b></p></div>
               </div>
               <div className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-sm"><span className="text-muted-foreground">{c.quantity}</span>{step === 3 ? <b>{qty}</b> : <span className="flex items-center gap-2"><Button type="button" variant="outline" size="icon" aria-label={c.quantityLess} disabled={qty <= 1} onClick={() => setQty(qty - 1)} className="h-8 w-8 shrink-0 rounded-full"><Minus className="h-4 w-4" /></Button><b className="min-w-6 text-center">{qty}</b><Button type="button" variant="outline" size="icon" aria-label={c.quantityMore} disabled={qty >= 10} onClick={() => setQty(qty + 1)} className="h-8 w-8 shrink-0 rounded-full"><Plus className="h-4 w-4" /></Button></span>}</div>

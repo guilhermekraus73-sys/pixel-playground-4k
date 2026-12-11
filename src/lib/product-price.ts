@@ -51,10 +51,10 @@ export function formatMxn(cents: number) {
 export const mxCardCheckoutUrl = (quantity: number) =>
   withCampaign(`https://qqs5hg-h4.myshopify.com/cart/51464397717601:${quantity}?channel=buy_button`);
 
-// Checkout local (/local) — xpag OXXO/SPEI, MXN
+// Shared local checkout — product identities preserve each offer.
 export function localCheckoutUrl(quantity: number, currency: "MXN" | "EUR" = "MXN", product: CheckoutProduct = "proyector") {
   const qty = Math.max(1, Math.floor(quantity));
-  return withCampaign(`/local?qty=${qty}${currency === "EUR" ? "&currency=EUR" : ""}${product === "potes" ? "&product=potes" : ""}`);
+  return withCampaign(`/local?qty=${qty}${currency === "EUR" ? "&currency=EUR" : ""}${product !== "proyector" ? `&product=${product}` : ""}`);
 }
 
 // Contenedores herméticos MaxLock 24 piezas (/potes) — MXN only, paid through /local (xpag).
@@ -62,9 +62,25 @@ export const potesPriceCents = 19900;
 export const potesOriginalPriceCents = 39900;
 export const potesDiscountPercent = Math.round(((potesOriginalPriceCents - potesPriceCents) / potesOriginalPriceCents) * 100);
 
-export type CheckoutProduct = "proyector" | "potes";
+export const checkoutProducts = ["proyector", "potes", "retro", "projector-pt", "projector-es"] as const;
+export type CheckoutProduct = typeof checkoutProducts[number];
+export function isStandardEuroProduct(product: CheckoutProduct) {
+  return product === "retro" || product === "projector-pt" || product === "projector-es";
+}
+export function localCardCheckoutUrl(product: CheckoutProduct, currency: "MXN" | "EUR", quantity: number) {
+  if (product === "potes") return null;
+  if (product === "retro") return retroCheckoutUrl(quantity);
+  return currency === "EUR" ? projectorCheckoutUrl(quantity) : mxCardCheckoutUrl(quantity);
+}
+export function checkoutCountry(product: CheckoutProduct, currency: "MXN" | "EUR") {
+  if (product === "retro" || product === "projector-pt") return "PT";
+  if (product === "projector-es") return "ES";
+  return currency === "EUR" ? "IT" : "MX";
+}
 /** Unit price charged by /local for a product in a currency. */
 export function localUnitCents(product: CheckoutProduct, currency: "MXN" | "EUR") {
+  if (product === "retro") return retroPriceCents;
+  if (isStandardEuroProduct(product)) return productPriceCents;
   if (product === "potes") return potesPriceCents;
   return currency === "EUR" ? italianPriceCents : mxPriceCents;
 }
@@ -73,6 +89,8 @@ export function localTotalCents(product: CheckoutProduct, currency: "MXN" | "EUR
 }
 /** Original (struck) unit price shown in the /local order summary. */
 export function localOriginalUnitCents(product: CheckoutProduct, currency: "MXN" | "EUR") {
+  if (product === "retro") return retroOriginalPriceCents;
+  if (isStandardEuroProduct(product)) return originalPriceCents;
   if (product === "potes") return potesOriginalPriceCents;
   return currency === "EUR" ? originalPriceCents : mxOriginalPriceCents;
 }

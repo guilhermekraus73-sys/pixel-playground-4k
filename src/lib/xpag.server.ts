@@ -6,14 +6,14 @@ export type XpagCharge =
   | { ok: true; method: "OXXO"; reference: string; barcode?: string; amount: number; transactionId: string }
   | { ok: false; error: string };
 
-export async function createXpagCharge(input: { method: "OXXO" | "SPEI" | "BANK_TRANSFER"; currency?: "MXN" | "EUR"; amount: number; name: string; email: string; externalId: string; webhookUrl: string }): Promise<XpagCharge> {
+export async function createXpagCharge(input: { method: "OXXO" | "SPEI" | "BANK_TRANSFER"; currency?: "MXN" | "EUR"; amount: number; name: string; email: string; externalId: string; webhookUrl: string; description?: string }): Promise<XpagCharge> {
   const id = process.env["XPAG_CLIENT_ID"];
   const secret = process.env["XPAG_CLIENT_SECRET"];
   if (!id || !secret) return { ok: false, error: "El pago aún no está configurado. Inténtalo más tarde." };
 
   const currency = input.currency ?? "MXN";
   if ((currency === "EUR") !== (input.method === "BANK_TRANSFER")) return { ok: false, error: "Método de pago no disponible para esta moneda." };
-  const common = { currency, amount: input.amount, external_id: input.externalId, webhook_url: input.webhookUrl, description: "Proyector 4K Gamer" };
+  const common = { currency, amount: input.amount, external_id: input.externalId, webhook_url: input.webhookUrl, description: input.description ?? "Proyector 4K Gamer" };
   const body = input.method === "OXXO"
     ? { ...common, method: "OXXO", generateCheckout: false, payerData: { name: input.name, email: input.email } }
     : { ...common, name: input.name };

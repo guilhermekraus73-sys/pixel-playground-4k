@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { formatEuro, retroCheckoutUrl, retroDiscountPercent, retroOriginalPriceCents, retroPriceCents, retroTotalCents } from "@/lib/product-price";
+import { formatEuro, localCheckoutUrl, retroDiscountPercent, retroOriginalPriceCents, retroPriceCents, retroTotalCents } from "@/lib/product-price";
 import { Button } from "@/components/ui/button";
 import completeSet from "@/assets/retro_complete_set.png.asset.json";
 import boxControllers from "@/assets/retro_box_controllers.png.asset.json";
@@ -57,7 +57,7 @@ function useCountdown() {
 function Buy({ qty }: { qty: number }) {
   return (
     <Button
-      onClick={() => { window.location.href = retroCheckoutUrl(qty); }}
+      onClick={() => { window.location.href = localCheckoutUrl(qty, "EUR", "retro"); }}
       className="h-auto w-full whitespace-normal rounded-lg px-4 py-4 text-base font-black uppercase sm:text-lg"
     >
       🎮 Comprar agora – {formatEuro(retroTotalCents(qty))}

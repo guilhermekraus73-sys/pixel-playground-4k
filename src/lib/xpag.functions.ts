@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { localTotalCents } from "@/lib/product-price";
+import { localTotalCents, checkoutProducts, isStandardEuroProduct } from "@/lib/product-price";
 import { shippingSchema } from "./checkout-shipping";
 import { createXpagCharge } from "./xpag.server";
 import { encodeOrder, sendUtmifyOrder, type UtmifyOrder } from "./utmify.server";
@@ -11,21 +11,21 @@ export const startXpagCharge = createServerFn({ method: "POST" })
     z.object({
       method: z.enum(["OXXO", "SPEI", "BANK_TRANSFER"]),
       currency: z.enum(["MXN", "EUR"]).default("MXN"),
-      product: z.enum(["proyector", "potes"]).default("proyector"),
+      product: z.enum(checkoutProducts).default("proyector"),
       name: z.string().trim().min(3).max(120),
       email: z.string().trim().email().max(200),
       shipping: shippingSchema.optional(),
       qty: z.number().int().min(1).max(20),
       tracking: z.record(z.string(), z.string().max(500)).optional(),
     }).refine(d => (d.currency === "EUR") === (d.method === "BANK_TRANSFER"), { message: "Invalid method for currency" })
-      .refine(d => d.product !== "potes" || d.currency === "MXN", { message: "Invalid currency for product" }).parse(d),
+      .refine(d => d.product !== "potes" || d.currency === "MXN", { message: "Invalid currency for product" }).refine(d => !isStandardEuroProduct(d.product) || d.currency === "EUR", { message: "Invalid currency for product" }).parse(d),
   )
   .handler(async ({ data }) => {
     const host = getRequestHeader("x-forwarded-host") ?? getRequestHeader("host");
     // Amount always comes from the shared price module, never from the browser.
     const amount = localTotalCents(data.product, data.currency, data.qty) / 100;
     const order: UtmifyOrder = {
-      orderId: `${data.product === "potes" ? "POTES" : "PROY"}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      orderId: `${data.product === "potes" ? "POTES" : data.product === "retro" ? "RETRO" : "PROY"}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       method: data.method, product: data.product, currency: data.currency, name: data.name, email: data.email, qty: data.qty,
       createdAt: new Date().toISOString(), ip: getRequestIP({ xForwardedFor: true }),
       tracking: data.tracking ?? {},
@@ -37,6 +37,7 @@ export const startXpagCharge = createServerFn({ method: "POST" })
       amount,
       name: data.name,
       email: data.email,
+      description: data.product === "retro" ? "Game Retrô Ultra" : data.product === "potes" ? "MaxLock 24 piezas" : "Proyector 4K Gamer",
       externalId: order.orderId,
       // Order context rides on our own webhook URL so the paid event can be sent to Utmify without a database.
       webhookUrl: `https://${host}/api/public/xpag-webhook?o=${encodeOrder(order)}`,

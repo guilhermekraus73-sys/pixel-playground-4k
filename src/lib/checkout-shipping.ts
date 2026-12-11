@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const shippingSchema = z.object({
   phone: z.string().trim().min(7).max(25),
-  postalCode: z.string().trim().regex(/^\d{5}$/),
+  postalCode: z.string().trim().regex(/^(?:\d{5}|\d{4}-\d{3})$/),
   street: z.string().trim().min(2).max(150),
   number: z.string().trim().min(1).max(20),
   neighborhood: z.string().trim().min(1).max(100),

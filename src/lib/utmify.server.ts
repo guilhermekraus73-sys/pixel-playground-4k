@@ -1,5 +1,5 @@
 // Sends /local (xpag) orders to the Utmify orders API so sales show up with their campaign UTMs.
-import { localUnitCents, localTotalCents, type CheckoutProduct } from "@/lib/product-price";
+import { localUnitCents, localTotalCents, checkoutCountry, type CheckoutProduct } from "@/lib/product-price";
 import type { CheckoutShipping } from "./checkout-shipping";
 
 export type UtmifyOrder = {
@@ -41,8 +41,8 @@ export async function sendUtmifyOrder(o: UtmifyOrder, status: "waiting_payment" 
     createdAt: utc(o.createdAt),
     approvedDate: status === "paid" ? utc(approvedAt ?? new Date().toISOString()) : null,
     refundedAt: null,
-    customer: { name: o.name, email: o.email, phone: o.shipping?.phone ?? null, document: null, country: currency === "EUR" ? "IT" : "MX", ip: o.ip ?? null },
-    products: [{ ...(product === "potes" ? { id: "maxlock-24-piezas", name: "MaxLock Contenedores Herméticos 24 piezas" } : { id: "proyector-4k-x10-plus", name: "Proyector 4K Gamer X10 Plus" }), planId: null, planName: null, quantity: o.qty, priceInCents: localUnitCents(product, currency) }],
+    customer: { name: o.name, email: o.email, phone: o.shipping?.phone ?? null, document: null, country: checkoutCountry(product, currency), ip: o.ip ?? null },
+    products: [{ ...(product === "retro" ? { id: "game-retro-ultra", name: "Game Retrô Ultra" } : product === "potes" ? { id: "maxlock-24-piezas", name: "MaxLock Contenedores Herméticos 24 piezas" } : { id: "proyector-4k-x10-plus", name: "Proyector 4K Gamer X10 Plus" }), planId: null, planName: null, quantity: o.qty, priceInCents: localUnitCents(product, currency) }],
     trackingParameters: Object.fromEntries(trackingKeys.map(k => [k, o.tracking[k] ?? null])),
     commission: { totalPriceInCents: total, gatewayFeeInCents: 0, userCommissionInCents: total, currency },
     isTest: false,

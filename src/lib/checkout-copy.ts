@@ -2,9 +2,13 @@
 // EUR (from /projetor3) is Italian, MXN (from /projetor4) is Spanish.
 // Amounts and destinations never come from here — they come from product-price.ts.
 
-export type CheckoutLang = "es" | "it";
+import type { CheckoutProduct } from "./product-price";
 
-export function checkoutLangForCurrency(currency: "MXN" | "EUR"): CheckoutLang {
+export type CheckoutLang = "es" | "it" | "pt";
+
+export function checkoutLangForCurrency(currency: "MXN" | "EUR", product: CheckoutProduct = "proyector"): CheckoutLang {
+  if (product === "retro" || product === "projector-pt") return "pt";
+  if (product === "projector-es") return "es";
   return currency === "EUR" ? "it" : "es";
 }
 
@@ -64,7 +68,7 @@ export type CheckoutCopy = {
   reassurance: { title: string; delivery: string };
 };
 
-export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
+const baseCheckoutCopy: Record<"es" | "it", CheckoutCopy> = {
   es: {
     headTitle: "Checkout | Proyector 4K Gamer",
     headDescription: "Completa tu pedido del Proyector 4K Gamer con transferencia bancaria o tarjeta en la moneda de tu compra.",
@@ -196,3 +200,34 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     shippingFields: { phone: "Telefono", postalCode: "CAP", street: "Via", number: "Numero civico", neighborhood: "Località / Quartiere", city: "Città / Comune", state: "Provincia" },
   },
 };
+
+
+export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
+  ...baseCheckoutCopy,
+  pt: {
+    headTitle: "Checkout | Projetor 4K Gamer", headDescription: "Conclui a tua encomenda em euros por transferência bancária ou cartão.",
+    step1: "Os teus dados", step2: "Pagamento", step3: "Confirmação", title1: "Os teus dados", subtitle1: "Usamos estes dados para gerar o pagamento e enviar o comprovativo.",
+    nameLabel: "Nome completo", namePlaceholder: "Como aparece no teu documento", emailLabel: "Email", emailPlaceholder: "nome@exemplo.pt", emailNote: "O comprovativo da compra será enviado para este email.",
+    continueToPay: "Continuar para o pagamento →", payTitle: "Como queres pagar", back: "‹ Voltar aos teus dados",
+    methods: { oxxo: "OXXO", spei: "SPEI", bank: "Transferência bancária · EUR", card: "Cartão · Apple Pay · Google Pay" },
+    methodNotes: { oxxo: "Pagamento em numerário na OXXO.", spei: "Receberás uma CLABE para pagar por transferência SPEI.", bank: "Receberás um IBAN para pagar em euros por transferência bancária.", card: "Paga com cartão de crédito ou débito, Apple Pay ou Google Pay na nossa página de pagamento segura." },
+    methodTags: { oxxo: "OXXO", spei: "SPEI", bank: "TRANSFERÊNCIA", card: "CARTÃO" },
+    payError: "Não foi possível ligar ao pagamento. Tenta novamente.", generating: "A gerar pagamento…", pay: (total) => `🔒 Pagar ${total}`, almost: (name) => `Está quase, ${name}!`,
+    bankNote: { before: "Transfere exatamente ", after: " para este IBAN." }, oxxoNote: { before: "Paga ", after: " na OXXO com esta referência." }, speiNote: { before: "Transfere exatamente ", after: " por SPEI para esta CLABE." }, confirmNote: { before: "Enviaremos a confirmação para ", after: " quando recebermos o pagamento." },
+    copyIban: "Copiar IBAN", copyClabe: "Copiar CLABE", bank: "Banco", beneficiary: "Beneficiário", reference: "Referência", oxxoBarcode: "Código de barras OXXO",
+    summary: "Resumo da encomenda", secure: "🔒 Ligação segura", quantity: "Quantidade", quantityMore: "Aumentar quantidade", quantityLess: "Diminuir quantidade", total: "Total", accept: "ACEITAMOS", powered: "Pagamento processado por",
+    product: "Projetor 4K Gamer X10 Plus", potesProduct: "MaxLock® Recipientes herméticos · 24 peças", checkoutTitle: "Conclui a tua encomenda",
+    methodShort: { card: "Cartão", spei: "SPEI", bank: "Transferência · EUR" }, methodDetail: { card: "Crédito ou débito · Apple Pay · Google Pay", spei: "Transferência bancária", bank: "Transferência em euros" },
+    paymentAction: (method, total) => method === "card" ? `Continuar com cartão · ${total}` : `Gerar transferência · ${total}`,
+    shipping: "Envio", free: "Grátis", shippingTitle: "Os teus dados de envio", cardTitle: "Paga com cartão", cardDescription: "Vamos encaminhar-te para a nossa página de pagamento segura para preencheres os teus dados, a morada e pagares com cartão de crédito ou débito.",
+    shippingFields: { phone: "Telemóvel", postalCode: "Código postal", street: "Rua", number: "Número", neighborhood: "Localidade", city: "Cidade / Concelho", state: "Distrito" }, reassurance: { title: "Devolução em 30 dias", delivery: "Envio grátis para todo Portugal com código de rastreio." },
+  },
+};
+
+export function copyForCheckout(currency: "MXN" | "EUR", product: CheckoutProduct): CheckoutCopy {
+  const copy = checkoutCopy[checkoutLangForCurrency(currency, product)];
+  if (product === "retro") return { ...copy, product: "Game Retrô Ultra", headTitle: "Checkout | Game Retrô Ultra", headDescription: "Conclui a tua encomenda do Game Retrô Ultra em euros por transferência ou cartão." };
+  if (product === "projector-es") return { ...copy, methodShort: { ...copy.methodShort, bank: "Transferencia · EUR" }, reassurance: { ...copy.reassurance, delivery: "Envío gratis con seguimiento." } };
+  if (product === "potes") return { ...copy, headTitle: "Checkout | MaxLock 24 piezas", headDescription: "Completa tu pedido de MaxLock de 24 piezas con SPEI en pesos mexicanos." };
+  return copy;
+}
