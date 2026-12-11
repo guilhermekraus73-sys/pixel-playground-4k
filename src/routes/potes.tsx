@@ -83,6 +83,12 @@ function Potes() {
   const [h, m, s] = useCountdown();
   const buy = () => { window.location.href = localCheckoutUrl(qty, "MXN", "potes"); };
   const cta = "w-full rounded-xl bg-orange-500 py-4 text-lg font-extrabold uppercase tracking-wide text-white shadow-lg transition hover:bg-orange-600";
+  const ctaBlock = (label?: string, note?: string) => (
+    <div className="mx-auto mt-8 max-w-xl text-center">
+      <button onClick={buy} className={cta}>{label ?? `¡Lo quiero por ${formatMxn(potesPriceCents)}!`}</button>
+      <p className="mt-2 text-xs text-gray-500">{note ?? "Envío gratis a todo México · Pago en OXXO o SPEI"}</p>
+    </div>
+  );
 
   return (
     <div lang="es" className="min-h-screen bg-white pb-24 font-sans text-gray-900 md:pb-0">
@@ -163,6 +169,7 @@ function Potes() {
               </div>
             ))}
           </div>
+          {ctaBlock(undefined, "Mira cada detalle, decide tranquila y llévatelos hoy")}
         </section>
 
         <section className="mt-16">
@@ -172,6 +179,7 @@ function Potes() {
               <div key={t} className="rounded-2xl border border-gray-200 p-5"><div className="text-3xl">{i}</div><h3 className="mt-2 font-bold">{t}</h3><p className="mt-1 text-sm text-gray-600">{d}</p></div>
             ))}
           </div>
+          {ctaBlock()}
         </section>
 
         <section className="mt-16 grid items-center gap-8 md:grid-cols-2">
@@ -182,6 +190,7 @@ function Potes() {
             <p className="mt-3 text-gray-600">Son transparentes, así ves lo que tienes sin abrir nada, y se apilan para aprovechar cada rincón de tu cocina.</p>
           </div>
         </section>
+        {ctaBlock(undefined, "Oferta por tiempo limitado · Quedan pocas unidades en stock")}
 
         <section className="mt-16 grid items-center gap-8 md:grid-cols-2">
           <div className="md:order-2"><img src={tamanos.url} alt="Tamaños incluidos en el set de 24 piezas" loading="lazy" className="w-full rounded-2xl object-contain" /></div>
@@ -190,6 +199,7 @@ function Potes() {
             <ul className="mt-4 space-y-2">{box.map((b) => <li key={b} className="rounded-xl bg-gray-50 px-4 py-3 text-sm font-medium">{b}</li>)}</ul>
           </div>
         </section>
+        {ctaBlock(undefined, "24 piezas + etiquetas y plumón de regalo")}
 
         <section className="mt-16 grid gap-4 sm:grid-cols-2">
           <img src={alacena.url} alt="Alacena organizada con contenedores MaxLock" loading="lazy" className="w-full rounded-2xl object-cover" />
@@ -204,6 +214,7 @@ function Potes() {
               <div key={a} className="grid grid-cols-2 border-t border-gray-200"><div className="p-3 text-gray-500">❌ {a}</div><div className="bg-orange-50 p-3 font-medium">✅ {b}</div></div>
             ))}
           </div>
+          {ctaBlock()}
         </section>
 
         <section className="mt-16">
@@ -213,6 +224,7 @@ function Potes() {
               <div key={n} className="rounded-2xl border border-gray-200 p-5"><p className="text-yellow-500">★★★★★</p><p className="mt-2 text-sm text-gray-700">“{t}”</p><p className="mt-3 text-sm font-bold">{n} <span className="font-normal text-gray-500">· {c} · Compra verificada</span></p></div>
             ))}
           </div>
+          {ctaBlock(undefined, "Más de 2.100 cocinas ya están organizadas con MaxLock®")}
         </section>
 
         <section className="mx-auto mt-16 max-w-3xl">
@@ -225,6 +237,7 @@ function Potes() {
               </div>
             ))}
           </div>
+          {ctaBlock(undefined, "¿Te quedó alguna duda? Escríbenos y te ayudamos antes de comprar")}
         </section>
 
         <section className="mx-auto mt-16 max-w-xl text-center">
