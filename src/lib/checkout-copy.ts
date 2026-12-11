@@ -55,6 +55,8 @@ export type CheckoutCopy = {
   paymentAction: (method: "card" | "spei" | "bank", total: string) => string;
   shipping: string;
   free: string;
+  shippingTitle: string;
+  shippingFields: { phone: string; postalCode: string; street: string; number: string; neighborhood: string; city: string; state: string };
 };
 
 export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
@@ -115,6 +117,8 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     paymentAction: (method, total) => method === "card" ? `Continuar con tarjeta · ${total}` : `Generar pago ${method === "spei" ? "SPEI" : "EUR"} · ${total}`,
     shipping: "Envío",
     free: "Gratis",
+    shippingTitle: "Tus datos de envío",
+    shippingFields: { phone: "Celular", postalCode: "Código postal", street: "Calle", number: "Número", neighborhood: "Colonia", city: "Ciudad / Municipio", state: "Estado" },
   },
   it: {
     headTitle: "Checkout | Proiettore 4K Gamer",
@@ -173,5 +177,7 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     paymentAction: (method, total) => method === "card" ? `Continua con carta · ${total}` : `Genera bonifico · ${total}`,
     shipping: "Spedizione",
     free: "Gratuita",
+    shippingTitle: "I tuoi dati di spedizione",
+    shippingFields: { phone: "Telefono", postalCode: "CAP", street: "Via", number: "Numero civico", neighborhood: "Località / Quartiere", city: "Città / Comune", state: "Provincia" },
   },
 };

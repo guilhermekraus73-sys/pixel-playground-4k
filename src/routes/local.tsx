@@ -9,6 +9,7 @@ import { formatEuro, formatMxn, localUnitCents, localTotalCents, projectorChecko
 import potesImg from "@/assets/potes-kit-24.png.asset.json";
 import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
 import { checkoutMethods, initialCheckoutMethod, type CheckoutMethod } from "@/lib/checkout-methods";
+import { withShippingDetails, type CheckoutShipping } from "@/lib/checkout-shipping";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
 
@@ -79,6 +80,7 @@ function Checkout() {
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [shipping, setShipping] = useState<CheckoutShipping>({ phone: "", postalCode: "", street: "", number: "", neighborhood: "", city: "", state: "" });
   const methods = checkoutMethods(product, currency);
   const [method, setMethod] = useState<CheckoutMethod>(initialCheckoutMethod(product, currency));
   const charge = useServerFn(startXpagCharge);
@@ -91,8 +93,8 @@ function Checkout() {
   const total = format(localTotalCents(product, currency, qty));
   const input = "h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/15";
   const submitPayment = () => {
-    if (method === "card") { window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)); return; }
-    pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, qty, tracking: readTracking() } });
+    if (method === "card") { window.location.assign(withShippingDetails(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty), name, email, shipping, currency)); return; }
+    pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, shipping, qty, tracking: readTracking() } });
   };
 
   return (
@@ -124,7 +126,7 @@ function Checkout() {
                   <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{c.methodNotes[method]}</p>
                 </section>
                 <section aria-labelledby="customer-details-heading" className="space-y-4 border-t border-border pt-6">
-                  <h2 id="customer-details-heading" className="flex items-center gap-3 text-lg font-extrabold"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm text-primary">2</span>{c.title1}</h2>
+                  <h2 id="customer-details-heading" className="flex items-center gap-3 text-lg font-extrabold"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm text-primary">2</span>{c.shippingTitle}</h2>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block min-w-0"><span className="mb-2 block text-sm font-bold">{c.nameLabel} <span className="text-destructive">*</span></span>
                       <input required minLength={3} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePlaceholder} className={input} /></label>
@@ -132,6 +134,19 @@ function Checkout() {
                       <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={c.emailPlaceholder} className={input} /></label>
                   </div>
                   <p className="text-xs leading-relaxed text-muted-foreground">{c.emailNote}</p>
+                  <div className="grid grid-cols-2 gap-4">
+                    {(["phone", "postalCode", "street", "number", "neighborhood", "city", "state"] as const).map((field) => (
+                      <label key={field} className={`block min-w-0 ${field === "street" ? "col-span-2" : ""}`}>
+                        <span className="mb-2 block text-sm font-bold">{c.shippingFields[field]} <span className="text-destructive">*</span></span>
+                        <input required type={field === "phone" ? "tel" : "text"} inputMode={field === "postalCode" ? "numeric" : field === "phone" ? "tel" : "text"}
+                          autoComplete={field === "phone" ? "tel" : field === "postalCode" ? "postal-code" : field === "street" ? "address-line1" : field === "neighborhood" ? "address-line2" : field === "city" ? "address-level2" : field === "state" ? "address-level1" : "off"}
+                          pattern={field === "postalCode" ? "[0-9]{5}" : field === "phone" ? "[+0-9 ()-]{7,25}" : undefined}
+                          minLength={field === "street" || field === "city" || field === "state" ? 2 : 1}
+                          maxLength={field === "postalCode" ? 5 : field === "phone" ? 25 : field === "number" ? 20 : field === "street" ? 150 : 100}
+                          value={shipping[field]} onChange={(e) => setShipping((previous) => ({ ...previous, [field]: e.target.value }))} className={input} />
+                      </label>
+                    ))}
+                  </div>
                 </section>
                 {result && !result.ok && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{result.error}</p>}
                 {pay.isError && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{c.payError}</p>}
@@ -162,6 +177,7 @@ function Checkout() {
                   </>
                 ) : null}
                 <p className="w-full break-words border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">{c.confirmNote.before}<b>{email}</b>{c.confirmNote.after}</p>
+                <div className="w-full break-words border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground"><h2 className="mb-2 font-bold text-foreground">{c.shippingTitle}</h2><p>{name}</p><p>{shipping.street} {shipping.number}, {shipping.neighborhood}</p><p>{shipping.postalCode} · {shipping.city}, {shipping.state}</p><p>{shipping.phone}</p></div>
               </div>
             )}
           </div>
@@ -172,7 +188,7 @@ function Checkout() {
                 <img src={potes ? potesImg.url : IMG} alt="" className="h-16 w-16 shrink-0 rounded-lg border object-contain" />
                 <div className="min-w-0 flex-1"><p className="font-bold">{potes ? c.potesProduct : c.product}</p><p className="text-sm text-muted-foreground">{qty} × {format(localUnitCents(product, currency))}</p></div>
               </div>
-              <div className="flex justify-between border-b border-dashed border-border py-4 text-muted-foreground"><span>{c.subtotal}</span><b className="text-muted-foreground 900">{total}</b></div>
+              <div className="flex justify-between border-b border-dashed border-border py-4 text-muted-foreground"><span>{c.subtotal}</span><b className="text-foreground">{total}</b></div>
               <div className="flex justify-between border-b border-border py-3 text-sm"><span className="text-muted-foreground">{c.shipping}</span><b className="text-primary">{c.free}</b></div>
               <div className="flex items-end justify-between gap-3 pt-4"><span className="font-bold">{c.total}</span><span className="shrink-0 text-xl font-extrabold text-primary sm:text-2xl">{total}</span></div>
               <p className="mt-1 text-sm text-muted-foreground">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>

@@ -53,3 +53,16 @@ it("keeps Mexican charges at MXN 197 with SPEI", async () => {
   if (!call) throw new Error("Missing Mexican charge");
   expect(JSON.parse(call[1].body)).toMatchObject({ currency: "MXN", amount: 197 });
 });
+
+it("preserves the complete shipping address in the xpag order context", async () => {
+  vi.stubEnv("XPAG_CLIENT_ID", "test-id");
+  vi.stubEnv("XPAG_CLIENT_SECRET", "test-secret");
+  const shipping = { phone: "5512345678", postalCode: "06000", street: "Calle Reforma", number: "25", neighborhood: "Centro", city: "Ciudad de México", state: "Ciudad de México" };
+  const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, amount: 199, clabe: "123456789012345678", transaction_id: "shipping-test" })));
+  vi.stubGlobal("fetch", fetchMock);
+  await startXpagCharge({ data: { method: "SPEI", product: "potes", name: "Cliente Prueba", email: "cliente@example.com", qty: 1, shipping } });
+  const call = fetchMock.mock.calls[0];
+  if (!call) throw new Error("Missing charge request");
+  const body = JSON.parse(call[1].body);
+  expect(decodeOrder(new URL(body.webhook_url).searchParams.get("o"))?.shipping).toEqual(shipping);
+});

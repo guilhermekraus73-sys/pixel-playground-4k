@@ -20,3 +20,8 @@
 - [x] Combine payment selection and customer details in one screen, retaining the order summary.
 - [x] Default to card where available and SPEI for potes; preserve currencies and destinations.
 - [x] Verify mobile and desktop payment flows with simulated responses and intercept card redirects to verify quantity and currency.
+
+# Complete shipping details
+- [x] Add phone and full shipping address to the existing single-screen checkout in Spanish and Italian.
+- [x] Preserve shipping details with xpag order context and prefill them in Shopify card checkout.
+- [x] Verify required fields, payment submission, and mobile layout using simulated payments and intercepted card redirects.

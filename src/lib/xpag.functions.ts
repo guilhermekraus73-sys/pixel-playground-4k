@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { localTotalCents } from "@/lib/product-price";
+import { shippingSchema } from "./checkout-shipping";
 import { createXpagCharge } from "./xpag.server";
 import { encodeOrder, sendUtmifyOrder, type UtmifyOrder } from "./utmify.server";
 
@@ -13,6 +14,7 @@ export const startXpagCharge = createServerFn({ method: "POST" })
       product: z.enum(["proyector", "potes"]).default("proyector"),
       name: z.string().trim().min(3).max(120),
       email: z.string().trim().email().max(200),
+      shipping: shippingSchema.optional(),
       qty: z.number().int().min(1).max(20),
       tracking: z.record(z.string(), z.string().max(500)).optional(),
     }).refine(d => (d.currency === "EUR") === (d.method === "BANK_TRANSFER"), { message: "Invalid method for currency" })
@@ -27,6 +29,7 @@ export const startXpagCharge = createServerFn({ method: "POST" })
       method: data.method, product: data.product, currency: data.currency, name: data.name, email: data.email, qty: data.qty,
       createdAt: new Date().toISOString(), ip: getRequestIP({ xForwardedFor: true }),
       tracking: data.tracking ?? {},
+      ...(data.shipping ? { shipping: data.shipping } : {}),
     };
     const result = await createXpagCharge({
       method: data.method,
