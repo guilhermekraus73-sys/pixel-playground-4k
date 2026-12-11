@@ -6,6 +6,11 @@ import tamanos from "@/assets/potes-tamanos.png.asset.json";
 import beneficios from "@/assets/potes-beneficios.png.asset.json";
 import alacena from "@/assets/potes-alacena.webp.asset.json";
 import cocina from "@/assets/potes-cocina.webp.asset.json";
+import dConservados from "@/assets/potes-desc-conservados.jpg.asset.json";
+import dCaracteristicas from "@/assets/potes-desc-caracteristicas.jpg.asset.json";
+import dSilicona from "@/assets/potes-desc-silicona-bpa.jpg.asset.json";
+import dUso from "@/assets/potes-desc-uso.jpg.asset.json";
+import dMedidas from "@/assets/potes-desc-medidas.jpg.asset.json";
 
 const IMGS = [kit, tamanos, beneficios, alacena, cocina].map((a) => a.url);
 const TITLE = "MaxLock® Set de 24 Contenedores Herméticos + Regalo | Envío gratis México";
@@ -34,6 +39,13 @@ const benefits = [
   ["🐜", "Adiós plagas y olores", "El sellado bloquea insectos, humedad y olores. Tu despensa siempre limpia."],
 ];
 const box = ["6 contenedores bajos de 550 ml", "6 contenedores medianos de 550 ml", "4 contenedores altos de 550 ml", "4 contenedores de 2,2 L", "4 contenedores extra altos de 2,2 L", "🎁 Regalo: etiquetas reutilizables + plumón marcador"];
+const description = [
+  [dConservados.url, "Tus alimentos frescos por más tiempo", "Abre, sirve y cierra en segundos. La tapa sella de verdad: tus galletas, cereales y botanas se mantienen crujientes como el primer día."],
+  [dCaracteristicas.url, "4 trabas, apilables y sin olores", "Cada tapa tiene 4 trabas reforzadas que no se abren solas. Se apilan unos sobre otros sin tambalearse y no guardan olores entre un alimento y otro."],
+  [dSilicona.url, "Anillo de silicona, libres de BPA", "El anillo se quita para lavarlo a fondo. Aguantan el frío del congelador y están hechos con material de grado alimenticio, seguro para tu familia."],
+  [dMedidas.url, "Tamaños para todo", "Contenedores de 550 ml y 2,2 L: desde especias y café hasta pasta larga, harina y arroz."],
+  [dUso.url, "Así se ven en una cocina real", "Arroz, frijol, avena, nueces, pasta… todo a la vista, ordenado y protegido de la humedad y los bichos."],
+] as const;
 const compare = [
   ["Se abren solos o gotean", "4 trabas reforzadas, cero derrames"],
   ["Entra humedad y se echa a perder la comida", "Sellado hermético que conserva sabor y textura"],
@@ -135,6 +147,21 @@ function Potes() {
               <div className="rounded-xl bg-gray-50 p-3">🛡️<br /><b>Garantía 30 días</b></div>
               <div className="rounded-xl bg-gray-50 p-3">🔒<br /><b>Pago seguro</b></div>
             </div>
+          </div>
+        </section>
+
+        <section className="mx-auto mt-16 max-w-2xl">
+          <h2 className="text-center text-2xl font-extrabold md:text-3xl">Descripción</h2>
+          <p className="mt-2 text-center text-gray-600">Mira cada detalle antes de comprar 👇</p>
+          <div className="mt-8 space-y-10">
+            {description.map(([src, t, d], i) => (
+              <div key={t}>
+                <img src={src} alt={t} loading="lazy" className="w-full rounded-2xl object-contain" />
+                <h3 className="mt-4 text-xl font-extrabold">{t}</h3>
+                <p className="mt-1 text-gray-600">{d}</p>
+                {i === 2 && <button onClick={buy} className={`${cta} mt-6`}>¡Lo quiero por {formatMxn(potesPriceCents)}!</button>}
+              </div>
+            ))}
           </div>
         </section>
 
