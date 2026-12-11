@@ -15,3 +15,8 @@
 - [x] Charge EUR 12.00 from /projetor3 while preserving other projector prices and the MXN checkout from /projetor4.
 - [x] Verify EUR instructions and Utmify currency with isolated tests and the checkout flow.
 - [ ] Verify a real EUR bank transfer and Utmify receipt — blocked: no safe live payment test; account EUR availability is unverified.
+
+# Checkout reference redesign
+- [x] Combine payment selection and customer details in one screen, retaining the order summary.
+- [x] Default to card where available and SPEI for potes; preserve currencies and destinations.
+- [x] Verify mobile and desktop payment flows with simulated responses and intercept card redirects to verify quantity and currency.

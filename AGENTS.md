@@ -40,4 +40,5 @@ use the editor.
 - /local orders go to Utmify (src/lib/utmify.server.ts): waiting_payment when the charge is created, paid/refused from the verified xpag webhook; order context travels base64 in the webhook URL query because there is no database.
 - /local takes a product param (proyector|potes); unit prices come from localUnitCents in product-price.ts so the server and Utmify charge the right product. potes is MXN only and has no card option until a Shopify link exists.
 - Keep payment presentation shared in /local for every product; on mobile show the summary first before payment generation and generated instructions first afterward, so payment codes remain easy to find.
-- Keep offered payment methods in browser-safe checkout-methods.ts; use the same list for available options and initial selection so removed methods cannot remain selected.
+- Keep offered payment methods and initial selection in browser-safe checkout-methods.ts so product-specific options stay consistent; default to card when available, otherwise SPEI.
+- Present payment selection and customer details together in /local; only collect fields consumed by the existing payment flow, leaving card and delivery details to the hosted card checkout.

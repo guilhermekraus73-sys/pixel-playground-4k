@@ -49,6 +49,12 @@ export type CheckoutCopy = {
   powered: string;
   product: string;
   potesProduct: string;
+  checkoutTitle: string;
+  methodShort: { card: string; spei: string; bank: string };
+  methodDetail: { card: string; spei: string; bank: string };
+  paymentAction: (method: "card" | "spei" | "bank", total: string) => string;
+  shipping: string;
+  free: string;
 };
 
 export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
@@ -103,6 +109,12 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     powered: "Pago procesado por",
     product: "Proyector 4K Gamer X10 Plus",
     potesProduct: "MaxLock® Contenedores Herméticos · 24 piezas",
+    checkoutTitle: "Finaliza tu pedido",
+    methodShort: { card: "Tarjeta", spei: "SPEI", bank: "Bonifico · EUR" },
+    methodDetail: { card: "Crédito o débito · Apple Pay · Google Pay", spei: "Transferencia bancaria", bank: "Transferencia en euros" },
+    paymentAction: (method, total) => method === "card" ? `Continuar con tarjeta · ${total}` : `Generar pago ${method === "spei" ? "SPEI" : "EUR"} · ${total}`,
+    shipping: "Envío",
+    free: "Gratis",
   },
   it: {
     headTitle: "Checkout | Proiettore 4K Gamer",
@@ -155,5 +167,11 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     powered: "Pagamento gestito da",
     product: "Proiettore 4K Gamer X10 Plus",
     potesProduct: "MaxLock® Contenitori ermetici · 24 pezzi",
+    checkoutTitle: "Completa il tuo ordine",
+    methodShort: { card: "Carta", spei: "SPEI", bank: "Bonifico · EUR" },
+    methodDetail: { card: "Credito o debito · Apple Pay · Google Pay", spei: "Bonifico bancario", bank: "Bonifico in euro" },
+    paymentAction: (method, total) => method === "card" ? `Continua con carta · ${total}` : `Genera bonifico · ${total}`,
+    shipping: "Spedizione",
+    free: "Gratuita",
   },
 };

@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, LockKeyhole, CreditCard, Landmark, Check, ArrowRight } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
 import { formatEuro, formatMxn, localUnitCents, localTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
 import potesImg from "@/assets/potes-kit-24.png.asset.json";
 import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
-import { checkoutMethods, type CheckoutMethod } from "@/lib/checkout-methods";
+import { checkoutMethods, initialCheckoutMethod, type CheckoutMethod } from "@/lib/checkout-methods";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
 
@@ -69,15 +69,6 @@ function EuFlag({ className }: { className?: string }) {
   );
 }
 
-function Step({ n, label, state }: { n: number; label: string; state: "done" | "active" | "todo" }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center gap-1 text-center sm:flex-row sm:gap-2">
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${state === "active" ? "border-gray-900 bg-gray-900 text-white" : state === "done" ? "border-green-300 bg-green-50 text-green-700" : "border-gray-200 bg-white text-gray-500"}`}>{state === "done" ? "✓" : n}</span>
-      <span className={`text-xs font-semibold sm:text-base ${state === "todo" ? "text-gray-500 font-normal" : "text-gray-900"}`}>{label}</span>
-    </div>
-  );
-}
-
 function Checkout() {
   const { qty, currency, product } = Route.useSearch();
   const potes = product === "potes";
@@ -89,7 +80,7 @@ function Checkout() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const methods = checkoutMethods(product, currency);
-  const [method, setMethod] = useState<CheckoutMethod>(methods[0] ?? "spei");
+  const [method, setMethod] = useState<CheckoutMethod>(initialCheckoutMethod(product, currency));
   const charge = useServerFn(startXpagCharge);
   const pay = useMutation({ mutationFn: charge, onSuccess: (r) => { if (r.ok) setStep(3); } });
   const result = pay.data;
@@ -98,55 +89,57 @@ function Checkout() {
     if (step > 1) paymentPanel.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [step]);
   const total = format(localTotalCents(product, currency, qty));
-  const st = (n: number) => (step > n ? "done" : step === n ? "active" : "todo");
-  const input = "w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3.5 outline-none focus:border-gray-900";
+  const input = "h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/15";
+  const submitPayment = () => {
+    if (method === "card") { window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)); return; }
+    pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, qty, tracking: readTracking() } });
+  };
 
   return (
-    <div lang={lang} className="theme-checkout min-h-screen bg-muted px-3 py-5 font-sans text-foreground sm:px-4 sm:py-8">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-5 grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)_16px_minmax(0,1fr)] items-center gap-1 sm:mb-8 sm:flex sm:justify-center sm:gap-4">
-          <Step n={1} label={c.step1} state={st(1)} /><div className="h-px w-full bg-border sm:w-24" />
-          <Step n={2} label={c.step2} state={st(2)} /><div className="h-px w-full bg-border sm:w-24" />
-          <Step n={3} label={c.step3} state={st(3)} />
+    <div lang={lang} className={`theme-checkout min-h-screen bg-muted font-sans text-foreground ${potes ? "theme-checkout-potes" : ""}`}>
+      <header className="border-b border-border bg-background">
+        <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:py-5">
+          <span className="min-w-0 truncate text-lg font-extrabold">{potes ? "MaxLock®" : euro ? "Proiettore 4K Gamer" : "Proyector 4K Gamer"}</span>
+          <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-semibold text-muted-foreground sm:text-xs"><LockKeyhole className="h-3.5 w-3.5" />{c.secure.replace("🔒 ", "")}</span>
         </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-3 py-5 sm:px-4 sm:py-8">
+        {step !== 3 && <h1 className="mb-5 text-xl font-extrabold sm:mb-7 sm:text-2xl">{c.checkoutTitle}</h1>}
 
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_380px] md:gap-6">
-          <div ref={paymentPanel} className={`min-w-0 scroll-mt-4 rounded-lg bg-background px-4 py-6 sm:p-8 md:order-1 ${step === 3 ? "order-1" : "order-2"}`}>
-            {step === 1 && (
-              <form onSubmit={(e) => { e.preventDefault(); setStep(2); }} className="space-y-5">
-                <div className="grid min-w-0 gap-2">
-                  <h1 className="text-3xl font-extrabold">{c.title1}</h1>
-                  <p className="text-sm text-gray-500">{c.subtitle1}</p>
+          <div ref={paymentPanel} className={`min-w-0 scroll-mt-4 bg-background px-4 py-6 sm:px-7 sm:py-8 md:order-1 ${step === 3 ? "order-1" : "order-2"}`}>
+            {step !== 3 && (
+              <form onSubmit={(e) => { e.preventDefault(); submitPayment(); }} className="space-y-7">
+                <section aria-labelledby="payment-method-heading">
+                  <h2 id="payment-method-heading" className="mb-4 flex items-center gap-3 text-lg font-extrabold"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm text-primary">1</span>{c.payTitle}</h2>
+                  <div className={`grid gap-3 ${methods.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                    {[...methods].sort((a, b) => a === "card" ? -1 : b === "card" ? 1 : 0).map((m) => (
+                      <Button type="button" variant="outline" aria-pressed={method === m} key={m} onClick={() => { setMethod(m); pay.reset(); }} className={`relative flex h-auto min-h-28 min-w-0 flex-col items-start justify-center gap-2 whitespace-normal rounded-lg border-2 px-3 py-4 text-left shadow-none hover:bg-muted hover:text-foreground ${method === m ? "border-primary bg-primary/5 text-foreground" : "border-border bg-background text-foreground"}`}>
+                        <span className="flex w-full items-center gap-2 pr-4">{m === "card" ? <CreditCard className="text-primary" /> : m === "bank" ? <EuFlag className="h-5 w-5 shrink-0" /> : <Landmark className="text-primary" />}<span className="min-w-0 font-extrabold">{c.methodShort[m]}</span></span>
+                        <span className="text-xs font-normal leading-relaxed text-muted-foreground">{c.methodDetail[m]}</span>
+                        {method === m && <span className="absolute right-2 top-2 grid h-4 w-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="!h-3 !w-3" /></span>}
+                      </Button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{c.methodNotes[method]}</p>
+                </section>
+                <section aria-labelledby="customer-details-heading" className="space-y-4 border-t border-border pt-6">
+                  <h2 id="customer-details-heading" className="flex items-center gap-3 text-lg font-extrabold"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm text-primary">2</span>{c.title1}</h2>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block min-w-0"><span className="mb-2 block text-sm font-bold">{c.nameLabel} <span className="text-destructive">*</span></span>
+                      <input required minLength={3} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePlaceholder} className={input} /></label>
+                    <label className="block min-w-0"><span className="mb-2 block text-sm font-bold">{c.emailLabel} <span className="text-destructive">*</span></span>
+                      <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={c.emailPlaceholder} className={input} /></label>
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{c.emailNote}</p>
+                </section>
+                {result && !result.ok && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{result.error}</p>}
+                {pay.isError && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{c.payError}</p>}
+                <div className="space-y-3">
+                  <Button type="submit" disabled={pay.isPending} className="h-auto min-h-14 w-full whitespace-normal rounded-lg px-3 py-4 text-sm font-extrabold sm:text-base" aria-busy={pay.isPending}>{pay.isPending ? <><LoaderCircle className="animate-spin motion-reduce:animate-none" />{c.generating}</> : <>{c.paymentAction(method, total)}<ArrowRight /></>}</Button>
+                  <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="h-3 w-3" />{c.secure.replace("🔒 ", "")}</p>
                 </div>
-                <label className="block"><span className="mb-2 block font-bold">{c.nameLabel} <span className="text-red-500">*</span></span>
-                  <input required minLength={3} value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePlaceholder} className={input} /></label>
-                <label className="block"><span className="mb-2 block font-bold">{c.emailLabel} <span className="text-red-500">*</span></span>
-                  <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={c.emailPlaceholder} className={input} /></label>
-                <p className="-mt-3 text-sm text-gray-500">{c.emailNote}</p>
-                <Button type="submit" className="h-auto min-h-12 w-full whitespace-normal rounded-lg bg-foreground py-4 text-base font-bold text-background">{c.continueToPay}</Button>
               </form>
-            )}
-            {step === 2 && (
-              <div className="space-y-5">
-                <div className="flex min-w-0 flex-col items-center gap-3 text-center sm:items-start">
-                  <h1 className="text-2xl font-extrabold">{c.payTitle}</h1>
-                  <Button onClick={() => setStep(1)} variant="ghost" className="h-auto whitespace-normal text-sm text-muted-foreground">{c.back}</Button>
-                </div>
-                <div className={`grid gap-3 ${methods.length > 1 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
-                  {methods.map((m) => (
-                    <Button variant="outline" aria-pressed={method === m} key={m} onClick={() => setMethod(m)} className={`relative flex h-auto min-h-36 min-w-0 flex-col items-center justify-center gap-3 whitespace-normal rounded-lg border-2 px-4 py-5 text-foreground hover:bg-muted hover:text-foreground ${method === m ? "border-foreground bg-background" : "border-border bg-muted/50"}`}>
-                      {method === m && <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs text-white">✓</span>}
-                      {m === "spei" ? <SpeiLogo /> : m === "bank" ? <EuFlag className="h-12 w-12" /> : <CardLogo />}
-                      <span className="text-center font-bold">{m === "card" ? c.methods.card : m === "bank" ? c.methods.bank : m.toUpperCase()}</span>
-                      <span className="text-sm text-gray-500">{total}</span>
-                    </Button>
-                  ))}
-                </div>
-                <p className="rounded-lg bg-muted p-4 text-center text-sm leading-relaxed text-muted-foreground">ⓘ {c.methodNotes[method]}</p>
-                {result && !result.ok && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{result.error}</p>}
-                {pay.isError && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{c.payError}</p>}
-                <Button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)) : pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, qty, tracking: readTracking() } })} className="h-auto min-h-14 w-full whitespace-normal rounded-lg bg-foreground px-3 py-4 text-base font-bold text-background disabled:opacity-60" aria-busy={pay.isPending}>{pay.isPending ? <><LoaderCircle className="animate-spin motion-reduce:animate-none" />{c.generating}</> : c.pay(total)}</Button>
-              </div>
             )}
             {step === 3 && result?.ok && (
               <div className="mx-auto flex w-full max-w-md min-w-0 flex-col items-center gap-5 text-center" aria-live="polite">
@@ -173,20 +166,21 @@ function Checkout() {
             )}
           </div>
 
-            <aside className={`min-w-0 rounded-lg bg-background p-4 sm:p-6 md:order-2 ${step === 3 ? "order-2" : "order-1"}`}>
+            <aside className={`min-w-0 bg-background p-4 sm:p-6 md:sticky md:top-6 md:order-2 ${step === 3 ? "order-2" : "order-1"}`}>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h2 className="min-w-0 text-base font-bold sm:text-lg">{c.summary}</h2><span className="shrink-0 rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary sm:text-xs">{c.secure}</span></div>
-              <div className="mt-4 flex items-center gap-3 border-b border-gray-200 pb-4">
-                <img src={potes ? potesImg.url : IMG} alt="" className="h-14 w-14 shrink-0 rounded-lg border object-contain" />
-                <div className="min-w-0 flex-1"><p className="font-bold">{potes ? c.potesProduct : c.product}</p><p className="text-sm text-gray-500">{qty} × {format(localUnitCents(product, currency))}</p></div>
+              <div className="mt-4 flex items-center gap-3 border-b border-border pb-4">
+                <img src={potes ? potesImg.url : IMG} alt="" className="h-16 w-16 shrink-0 rounded-lg border object-contain" />
+                <div className="min-w-0 flex-1"><p className="font-bold">{potes ? c.potesProduct : c.product}</p><p className="text-sm text-muted-foreground">{qty} × {format(localUnitCents(product, currency))}</p></div>
               </div>
-              <div className="flex justify-between border-b border-dashed border-gray-200 py-4 text-gray-600"><span>{c.subtotal}</span><b className="text-gray-900">{total}</b></div>
-              <div className="flex items-end justify-between pt-4"><span className="font-bold">{c.total}</span><span className="text-2xl font-extrabold">{total}</span></div>
-              <p className="mt-1 text-sm text-gray-500">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <SpeiLogo small />} {!potes && <CardLogo small />}</div>
+              <div className="flex justify-between border-b border-dashed border-border py-4 text-muted-foreground"><span>{c.subtotal}</span><b className="text-muted-foreground 900">{total}</b></div>
+              <div className="flex justify-between border-b border-border py-3 text-sm"><span className="text-muted-foreground">{c.shipping}</span><b className="text-primary">{c.free}</b></div>
+              <div className="flex items-end justify-between gap-3 pt-4"><span className="font-bold">{c.total}</span><span className="shrink-0 text-xl font-extrabold text-primary sm:text-2xl">{total}</span></div>
+              <p className="mt-1 text-sm text-muted-foreground">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4 text-xs font-semibold text-muted-foreground">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <SpeiLogo small />} {!potes && <CardLogo small />}</div>
             </aside>
         </div>
-        <p className="mt-8 text-center text-sm text-gray-500">{c.powered} <b className="italic text-gray-900">xpag</b></p>
-      </div>
+        <p className="mt-7 text-center text-xs text-muted-foreground">{method === "card" ? <><LockKeyhole className="mr-1 inline h-3 w-3" />{c.secure.replace("🔒 ", "")}</> : <>{c.powered} <b className="italic text-foreground">xpag</b></>}</p>
+      </main>
     </div>
   );
 }
