@@ -1,3 +1,7 @@
+# Italian checkout language
+- [x] Show the /local checkout in Italian for EUR charges and keep Spanish for MXN.
+- [x] Verify both languages in the browser and with copy tests.
+
 # Sales measurement
 - [x] Add visitor consent, localized privacy details and gated Utmify scripts to all pages.
 - [x] Preserve permitted campaign parameters in both Shopify purchase links and test consent/withdrawal.
