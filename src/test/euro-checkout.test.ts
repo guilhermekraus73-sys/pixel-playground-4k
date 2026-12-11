@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-start", () => ({
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => "lojahiper.online", getRequestIP: () => undefined }));
 
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { decodeOrder, sendUtmifyOrder } from "@/lib/utmify.server";
+import { decodeOrder, sendUtmifyOrder, type UtmifyOrder } from "@/lib/utmify.server";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -27,6 +27,7 @@ it("creates a EUR 12.00 Italian charge and sends EUR amounts to Utmify", async (
   const pendingBody = JSON.parse(pendingCall[1].body);
   expect(pendingBody.commission).toMatchObject({ currency: "EUR", totalPriceInCents: 2400 });
   expect(pendingBody.products[0].priceInCents).toBe(1200);
+  expect(pendingBody.customer).not.toHaveProperty("ip");
   const order = decodeOrder(new URL(chargeBody.webhook_url).searchParams.get("o"));
   if (!order) throw new Error("Missing webhook context");
   await sendUtmifyOrder(order, "paid");
@@ -65,4 +66,19 @@ it("preserves the complete shipping address in the xpag order context", async ()
   if (!call) throw new Error("Missing charge request");
   const body = JSON.parse(call[1].body);
   expect(decodeOrder(new URL(body.webhook_url).searchParams.get("o"))?.shipping).toEqual(shipping);
+});
+
+it("sends the buyer ip when it is known and omits it when it is missing", async () => {
+  vi.stubEnv("UTMIFY_API_TOKEN", "test-token");
+  const fetchMock = vi.fn().mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", fetchMock);
+  const base: UtmifyOrder = { orderId: "IP-TEST-1", method: "SPEI", currency: "MXN", product: "potes", name: "Cliente Prueba", email: "cliente@example.com", qty: 1, createdAt: "2026-12-11T19:00:00.000Z", tracking: {} };
+  await sendUtmifyOrder({ ...base, ip: "203.0.113.10" }, "waiting_payment");
+  const withIp = fetchMock.mock.calls[0];
+  if (!withIp) throw new Error("Missing request with ip");
+  expect(JSON.parse(withIp[1].body).customer).toMatchObject({ ip: "203.0.113.10" });
+  await sendUtmifyOrder(base, "waiting_payment");
+  const withoutIp = fetchMock.mock.calls[1];
+  if (!withoutIp) throw new Error("Missing request without ip");
+  expect(JSON.parse(withoutIp[1].body).customer).not.toHaveProperty("ip");
 });

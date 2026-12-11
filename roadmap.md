@@ -29,3 +29,8 @@
 # Shared checkout for remaining products
 - [x] Connect Game Retrô Ultra, /projetor and /proyector to /local while retaining their EUR 29.90 prices, languages and Shopify card destinations.
 - [x] Verify all three entry points, quantity controls and card redirects; test server-side amounts with simulated responses.
+
+# Recover the pending Utmify sale
+- [x] Confirm the replacement Utmify credential is accepted using a submission that is not saved.
+- [x] Stop sending a null buyer ip, which the Utmify orders API rejects outright.
+- [ ] Resend the last pending xpag sale (Omar) to Utmify — blocked: waiting for the charge's order code and amount from the xpag panel.
