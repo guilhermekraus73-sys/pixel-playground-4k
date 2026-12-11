@@ -35,5 +35,5 @@ use the editor.
 - Keep localized projector pages at separate explicit routes using the shared price and checkout helpers so translations cannot change purchase amounts or destinations.
 - Load Utmify scripts and checkout attribution through the shared marketing module on every page; the owner chose no consent notice.
 - xpag charges for /local are created only server-side (src/lib/xpag.server.ts) with the amount from product-price.ts; the webhook at /api/public/xpag-webhook verifies X-Webhook-Signature (HMAC of raw body with XPAG_CLIENT_SECRET) — so the browser can never set the price or fake a payment.
-- The Mexico projector page (/projetor4) sends every buy button to the /local checkout with the chosen quantity; on /local, OXXO/SPEI use xpag and the card/Apple Pay/Google Pay option redirects to the Shopify projector cart (owner's choice).
+- Both /projetor3 and /projetor4 send every buy button to the /local checkout with the chosen quantity to share the xpag payment flow; on /local, OXXO/SPEI use xpag and the card/Apple Pay/Google Pay option redirects to the Shopify projector cart (owner's choice).
 - /local orders go to Utmify (src/lib/utmify.server.ts): waiting_payment when the charge is created, paid/refused from the verified xpag webhook; order context travels base64 in the webhook URL query because there is no database.
