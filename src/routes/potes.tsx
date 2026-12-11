@@ -61,7 +61,7 @@ const faqs = [
   ["¿Cuánto tarda la entrega?", "Enviamos en 24–48 h con número de guía. La entrega suele tardar entre 7 y 12 días hábiles."],
   ["¿De verdad no se derraman los líquidos?", "Sí. Cada tapa tiene anillo de silicona y 4 trabas que sellan por completo."],
   ["¿Puedo meterlos al microondas o lavavajillas?", "Sí, resisten cambios de temperatura. En el microondas retira la tapa antes de calentar."],
-  ["¿Cómo pago?", "Pagas de forma segura en OXXO (efectivo) o por transferencia SPEI. Recibes las instrucciones al instante."],
+  ["¿Cómo pago?", "Pagas de forma segura por transferencia SPEI. Recibes las instrucciones al instante."],
   ["¿Y si no me gustan?", "Tienes 30 días para devolverlos si no quedas satisfecho."],
 ];
 
@@ -86,7 +86,7 @@ function Potes() {
   const ctaBlock = (label?: string, note?: string) => (
     <div className="mx-auto mt-8 max-w-xl text-center">
       <button onClick={buy} className={cta}>{label ?? `¡Lo quiero por ${formatMxn(potesPriceCents)}!`}</button>
-      <p className="mt-2 text-xs text-gray-500">{note ?? "Envío gratis a todo México · Pago en OXXO o SPEI"}</p>
+      <p className="mt-2 text-xs text-gray-500">{note ?? "Envío gratis a todo México · Pago por SPEI"}</p>
     </div>
   );
 
@@ -131,7 +131,7 @@ function Potes() {
                 <span className="mb-1 rounded-md bg-red-600 px-2 py-0.5 text-sm font-bold text-white">-{potesDiscountPercent}%</span>
               </div>
               <p className="mt-2 text-sm font-semibold text-red-600">⏰ La oferta termina en {h}:{m}:{s}</p>
-              <p className="mt-1 text-sm text-gray-600">Paga en efectivo en <b>OXXO</b> o por transferencia <b>SPEI</b></p>
+              <p className="mt-1 text-sm text-gray-600">Paga por transferencia <b>SPEI</b></p>
             </div>
 
             <div className="mt-5 flex items-center gap-4">
@@ -247,7 +247,7 @@ function Potes() {
         </section>
       </main>
 
-      <footer className="mt-16 border-t border-gray-200 py-8 text-center text-xs text-gray-500">© MaxLock® · Envíos a todo México · Pago seguro con OXXO y SPEI</footer>
+      <footer className="mt-16 border-t border-gray-200 py-8 text-center text-xs text-gray-500">© MaxLock® · Envíos a todo México · Pago seguro con SPEI</footer>
 
       <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-gray-200 bg-white p-3 md:hidden">
         <div className="min-w-0"><p className="text-xs text-gray-400 line-through">{formatMxn(potesOriginalPriceCents)}</p><p className="font-extrabold text-orange-600">{formatMxn(potesPriceCents)}</p></div>

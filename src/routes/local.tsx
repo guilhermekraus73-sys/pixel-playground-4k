@@ -8,6 +8,7 @@ import { startXpagCharge } from "@/lib/xpag.functions";
 import { formatEuro, formatMxn, localUnitCents, localTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
 import potesImg from "@/assets/potes-kit-24.png.asset.json";
 import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
+import { checkoutMethods, type CheckoutMethod } from "@/lib/checkout-methods";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
 
@@ -32,8 +33,6 @@ export const Route = createFileRoute("/local")({
   component: Checkout,
 });
 
-type Method = "oxxo" | "spei" | "card" | "bank";
-
 function readTracking() {
   const out: Record<string, string> = {};
   try { Object.assign(out, JSON.parse(sessionStorage.getItem("hiper-campaign-v1") || "{}")); } catch { /* no stored campaign */ }
@@ -43,9 +42,6 @@ function readTracking() {
 
 function CardLogo({ small }: { small?: boolean }) {
   return <span className={`font-black ${small ? "text-xs" : "text-2xl"}`}>💳</span>;
-}
-function OxxoLogo({ small }: { small?: boolean }) {
-  return <span className={`inline-block rounded border-2 border-yellow-400 bg-red-600 font-black text-white ${small ? "px-2 text-[10px]" : "px-5 py-1 text-xl"}`}>OXXO</span>;
 }
 function SpeiLogo({ small }: { small?: boolean }) {
   return <span className={`font-black tracking-wider ${small ? "text-xs" : "text-2xl"}`}><span className="text-blue-900">SP</span><span className="text-yellow-400">E</span><span className="text-blue-900">I</span></span>;
@@ -92,7 +88,8 @@ function Checkout() {
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [method, setMethod] = useState<Method>(euro ? "bank" : "oxxo");
+  const methods = checkoutMethods(product, currency);
+  const [method, setMethod] = useState<CheckoutMethod>(methods[0] ?? "spei");
   const charge = useServerFn(startXpagCharge);
   const pay = useMutation({ mutationFn: charge, onSuccess: (r) => { if (r.ok) setStep(3); } });
   const result = pay.data;
@@ -135,11 +132,11 @@ function Checkout() {
                   <h1 className="text-2xl font-extrabold">{c.payTitle}</h1>
                   <Button onClick={() => setStep(1)} variant="ghost" className="h-auto whitespace-normal text-sm text-muted-foreground">{c.back}</Button>
                 </div>
-                <div className={`grid gap-3 ${euro || potes ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
-                  {(euro ? ["bank", "card"] as const : potes ? ["oxxo", "spei"] as const : ["oxxo", "spei", "card"] as const).map((m) => (
+                <div className={`grid gap-3 ${methods.length > 1 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
+                  {methods.map((m) => (
                     <Button variant="outline" aria-pressed={method === m} key={m} onClick={() => setMethod(m)} className={`relative flex h-auto min-h-36 min-w-0 flex-col items-center justify-center gap-3 whitespace-normal rounded-lg border-2 px-4 py-5 text-foreground hover:bg-muted hover:text-foreground ${method === m ? "border-foreground bg-background" : "border-border bg-muted/50"}`}>
                       {method === m && <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs text-white">✓</span>}
-                      {m === "oxxo" ? <OxxoLogo /> : m === "spei" ? <SpeiLogo /> : m === "bank" ? <EuFlag className="h-12 w-12" /> : <CardLogo />}
+                      {m === "spei" ? <SpeiLogo /> : m === "bank" ? <EuFlag className="h-12 w-12" /> : <CardLogo />}
                       <span className="text-center font-bold">{m === "card" ? c.methods.card : m === "bank" ? c.methods.bank : m.toUpperCase()}</span>
                       <span className="text-sm text-gray-500">{total}</span>
                     </Button>
@@ -148,7 +145,7 @@ function Checkout() {
                 <p className="rounded-lg bg-muted p-4 text-center text-sm leading-relaxed text-muted-foreground">ⓘ {c.methodNotes[method]}</p>
                 {result && !result.ok && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{result.error}</p>}
                 {pay.isError && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{c.payError}</p>}
-                <Button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)) : pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : method === "oxxo" ? "OXXO" : "SPEI", currency, product, name, email, qty, tracking: readTracking() } })} className="h-auto min-h-14 w-full whitespace-normal rounded-lg bg-foreground px-3 py-4 text-base font-bold text-background disabled:opacity-60" aria-busy={pay.isPending}>{pay.isPending ? <><LoaderCircle className="animate-spin motion-reduce:animate-none" />{c.generating}</> : c.pay(total)}</Button>
+                <Button disabled={pay.isPending} onClick={() => method === "card" ? window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)) : pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, qty, tracking: readTracking() } })} className="h-auto min-h-14 w-full whitespace-normal rounded-lg bg-foreground px-3 py-4 text-base font-bold text-background disabled:opacity-60" aria-busy={pay.isPending}>{pay.isPending ? <><LoaderCircle className="animate-spin motion-reduce:animate-none" />{c.generating}</> : c.pay(total)}</Button>
               </div>
             )}
             {step === 3 && result?.ok && (
@@ -161,13 +158,6 @@ function Checkout() {
                     <p className="w-full break-all rounded-lg border border-border bg-muted px-3 py-4 font-mono text-lg font-bold leading-relaxed sm:text-xl">{result.iban}</p>
                     <Button onClick={() => navigator.clipboard.writeText(result.iban)} variant="outline" className="min-h-12 w-full rounded-lg text-sm font-semibold hover:bg-muted hover:text-foreground">{c.copyIban}</Button>
                     <div className="w-full space-y-2 break-words text-sm leading-relaxed text-muted-foreground"><p>BIC/SWIFT: <b>{result.bic}</b></p><p>{c.bank}: <b>{result.bankName}</b></p><p>{c.beneficiary}: <b>{result.beneficiary}</b></p><p>{c.reference}: <b>{result.reference}</b></p></div>
-                  </>
-                ) : result.method === "OXXO" ? (
-                  <>
-                    <OxxoLogo />
-                    <p className="w-full text-sm leading-relaxed text-muted-foreground sm:text-base">{c.oxxoNote.before}<b>{formatMxn(Math.round(result.amount * 100))}</b>{c.oxxoNote.after}</p>
-                    <p className="w-full break-all rounded-lg border border-border bg-muted px-3 py-4 font-mono text-lg font-bold leading-relaxed sm:text-xl">{result.reference}</p>
-                    {result.barcode && <img src={result.barcode} alt={c.oxxoBarcode} className="mx-auto block h-auto max-h-32 w-full max-w-sm bg-background px-2 py-3 object-contain" />}
                   </>
                 ) : (
                   <>
@@ -192,7 +182,7 @@ function Checkout() {
               <div className="flex justify-between border-b border-dashed border-gray-200 py-4 text-gray-600"><span>{c.subtotal}</span><b className="text-gray-900">{total}</b></div>
               <div className="flex items-end justify-between pt-4"><span className="font-bold">{c.total}</span><span className="text-2xl font-extrabold">{total}</span></div>
               <p className="mt-1 text-sm text-gray-500">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <><OxxoLogo small /><SpeiLogo small /></>} {!potes && <CardLogo small />}</div>
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <SpeiLogo small />} {!potes && <CardLogo small />}</div>
             </aside>
         </div>
         <p className="mt-8 text-center text-sm text-gray-500">{c.powered} <b className="italic text-gray-900">xpag</b></p>
