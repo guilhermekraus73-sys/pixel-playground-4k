@@ -115,7 +115,7 @@ function Checkout() {
                 <section aria-labelledby="payment-method-heading">
                   <h2 id="payment-method-heading" className="mb-4 flex items-center gap-3 text-lg font-extrabold"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm text-primary">1</span>{c.payTitle}</h2>
                   <div className={`grid gap-3 ${methods.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-                    {[...methods].sort((a, b) => a === "card" ? -1 : b === "card" ? 1 : 0).map((m) => (
+                    {methods.map((m) => (
                       <Button type="button" variant="outline" aria-pressed={method === m} key={m} onClick={() => { setMethod(m); pay.reset(); }} className={`relative flex h-auto min-h-28 min-w-0 flex-col items-start justify-center gap-2 whitespace-normal rounded-lg border-2 px-3 py-4 text-left shadow-none hover:bg-muted hover:text-foreground ${method === m ? "border-primary bg-primary/5 text-foreground" : "border-border bg-background text-foreground"}`}>
                         <span className="flex w-full items-center gap-2 pr-4">{m === "card" ? <CreditCard className="text-primary" /> : m === "bank" ? <EuFlag className="h-5 w-5 shrink-0" /> : <Landmark className="text-primary" />}<span className="min-w-0 font-extrabold">{c.methodShort[m]}</span></span>
                         <span className="text-xs font-normal leading-relaxed text-muted-foreground">{c.methodDetail[m]}</span>

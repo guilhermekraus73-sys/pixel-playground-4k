@@ -15,13 +15,13 @@ describe("Checkout payment options", () => {
     expect(initialCheckoutMethod("potes", "MXN")).toBe("spei");
   });
 
-  it("removes OXXO from Mexico projectors while retaining their existing card checkout", () => {
+  it("keeps SPEI pre-selected for Mexico projectors while retaining their existing card checkout", () => {
     expect(checkoutMethods("proyector", "MXN")).toEqual(["spei", "card"]);
-    expect(initialCheckoutMethod("proyector", "MXN")).toBe("card");
+    expect(initialCheckoutMethod("proyector", "MXN")).toBe("spei");
   });
 
-  it("preserves euro bank transfers and cards", () => {
+  it("pre-selects the euro bank transfer and keeps the card clickable", () => {
     expect(checkoutMethods("proyector", "EUR")).toEqual(["bank", "card"]);
-    expect(initialCheckoutMethod("proyector", "EUR")).toBe("card");
+    expect(initialCheckoutMethod("proyector", "EUR")).toBe("bank");
   });
 });

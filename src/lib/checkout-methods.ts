@@ -11,6 +11,8 @@ export function checkoutMethods(product: CheckoutProduct, currency: "MXN" | "EUR
   return product === "potes" ? ["spei"] : ["spei", "card"];
 }
 
+// The local transfer (SPEI / bank) is always the pre-selected option; the card
+// stays available for whoever prefers to click it.
 export function initialCheckoutMethod(product: CheckoutProduct, currency: "MXN" | "EUR"): CheckoutMethod {
-  return checkoutMethods(product, currency).includes("card") ? "card" : "spei";
+  return checkoutMethods(product, currency).find((m) => m !== "card") ?? "card";
 }
