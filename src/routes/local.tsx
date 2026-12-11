@@ -159,7 +159,7 @@ function Checkout() {
                     <Button onClick={() => navigator.clipboard.writeText(result.iban)} variant="outline" className="min-h-12 w-full rounded-lg text-sm font-semibold hover:bg-muted hover:text-foreground">{c.copyIban}</Button>
                     <div className="w-full space-y-2 break-words text-sm leading-relaxed text-muted-foreground"><p>BIC/SWIFT: <b>{result.bic}</b></p><p>{c.bank}: <b>{result.bankName}</b></p><p>{c.beneficiary}: <b>{result.beneficiary}</b></p><p>{c.reference}: <b>{result.reference}</b></p></div>
                   </>
-                ) : (
+                ) : result.method === "SPEI" ? (
                   <>
                     <SpeiLogo />
                     <p className="w-full text-sm leading-relaxed text-muted-foreground sm:text-base">{c.speiNote.before}<b>{formatMxn(Math.round(result.amount * 100))}</b>{c.speiNote.after}</p>
@@ -167,7 +167,7 @@ function Checkout() {
                     <Button onClick={() => navigator.clipboard.writeText(result.clabe)} variant="outline" className="min-h-12 w-full rounded-lg text-sm font-semibold hover:bg-muted hover:text-foreground">{c.copyClabe}</Button>
                     <div className="w-full space-y-2 break-words text-sm leading-relaxed text-muted-foreground">{result.bankName && <p>{c.bank}: <b>{result.bankName}</b></p>}{result.beneficiary && <p>{c.beneficiary}: <b>{result.beneficiary}</b></p>}{result.reference && <p>{c.reference}: <b>{result.reference}</b></p>}</div>
                   </>
-                )}
+                ) : null}
                 <p className="w-full break-words border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">{c.confirmNote.before}<b>{email}</b>{c.confirmNote.after}</p>
               </div>
             )}
