@@ -16,7 +16,7 @@ export const Route = createFileRoute("/projetor3")({
   head: () => ({
     meta: [
       { title: "Proiettore 4K Gamer Smart X10 Plus con 2 Controller | Proiettore 4K Gamer" },
-      { name: "description", content: `Proiettore 4K Android 11, WiFi 6, 2 controller wireless e oltre 400 giochi. Da ${formatEuro(originalPriceCents)} a ${formatEuro(productPriceCents)}. Spedizione gratuita.` },
+      { name: "description", content: `Proiettore 4K Android 11, WiFi 6, 2 controller wireless e oltre 400 giochi. Da ${formatEuro(originalPriceCents)} a ${formatEuro(productPriceCents)}. Spedizione gratuita in tutta Italia, senza importo minimo.` },
       { property: "og:title", content: "Proiettore 4K Gamer Smart X10 Plus | Proiettore 4K Gamer" },
       { property: "og:description", content: `Cinema e console in un unico dispositivo. Da ${formatEuro(originalPriceCents)} a soli ${formatEuro(productPriceCents)}.` },
       { property: "og:type", content: "product" },
@@ -70,8 +70,8 @@ function Index() {
   return (
     <div lang="it" className="min-h-screen bg-background font-sans text-foreground">
       <div className="bg-primary py-2 text-center text-sm font-bold text-primary-foreground">
-        🚚 Spedizione gratuita per ordini superiori a €20,00
-· Reso entro 30 giorni
+        <span className="block">🚚 Spedizione gratuita in tutta Italia</span>
+        <span className="block">Senza importo minimo · Reso entro 30 giorni</span>
       </div>
       <header className="border-b border-border">
         <div className="mx-auto grid max-w-6xl grid-cols-1 justify-items-center gap-1.5 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:py-4">
@@ -125,7 +125,7 @@ function Index() {
                 </Button>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
-                <span>🚚 Spedizione gratuita</span><span>🛡️ Garanzia di 12 mesi</span><span>↩️ Reso entro 30 giorni</span>
+                <span>🚚 Spedizione gratuita in tutta Italia, senza importo minimo</span><span>🛡️ Garanzia di 12 mesi</span><span>↩️ Reso entro 30 giorni</span>
               </div>
             </div>
           </div>
