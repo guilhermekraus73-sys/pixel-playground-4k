@@ -228,6 +228,6 @@ export function copyForCheckout(currency: "MXN" | "EUR", product: CheckoutProduc
   const copy = checkoutCopy[checkoutLangForCurrency(currency, product)];
   if (product === "retro") return { ...copy, product: "Game Retrô Ultra", headTitle: "Checkout | Game Retrô Ultra", headDescription: "Conclui a tua encomenda do Game Retrô Ultra em euros por transferência ou cartão." };
   if (product === "projector-es") return { ...copy, methodShort: { ...copy.methodShort, bank: "Transferencia · EUR" }, reassurance: { ...copy.reassurance, delivery: "Envío gratis con seguimiento." } };
-  if (product === "potes") return { ...copy, headTitle: "Checkout | MaxLock 24 piezas", headDescription: "Completa tu pedido de MaxLock de 24 piezas con SPEI en pesos mexicanos." };
+  if (product === "potes") return { ...copy, headTitle: "Checkout | MaxLock 24 piezas", headDescription: "Completa tu pedido de MaxLock de 24 piezas con SPEI o tarjeta en pesos mexicanos." };
   return copy;
 }

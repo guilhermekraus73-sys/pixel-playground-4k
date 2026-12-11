@@ -10,8 +10,8 @@ describe("Checkout payment options", () => {
     expect(requiresLocalDetails("spei")).toBe(true);
     expect(requiresLocalDetails("bank")).toBe(true);
   });
-  it("offers only SPEI for potes in MXN", () => {
-    expect(checkoutMethods("potes", "MXN")).toEqual(["spei"]);
+  it("offers SPEI pre-selected and card for potes in MXN", () => {
+    expect(checkoutMethods("potes", "MXN")).toEqual(["spei", "card"]);
     expect(initialCheckoutMethod("potes", "MXN")).toBe("spei");
   });
 

@@ -67,8 +67,11 @@ export type CheckoutProduct = typeof checkoutProducts[number];
 export function isStandardEuroProduct(product: CheckoutProduct) {
   return product === "retro" || product === "projector-pt" || product === "projector-es";
 }
+export const potesCardCheckoutUrl = (quantity: number) =>
+  withCampaign(`https://qqs5hg-h4.myshopify.com/cart/51468640288865:${quantity}?channel=buy_button`);
+
 export function localCardCheckoutUrl(product: CheckoutProduct, currency: "MXN" | "EUR", quantity: number) {
-  if (product === "potes") return null;
+  if (product === "potes") return potesCardCheckoutUrl(quantity);
   if (product === "retro") return retroCheckoutUrl(quantity);
   return currency === "EUR" ? projectorCheckoutUrl(quantity) : mxCardCheckoutUrl(quantity);
 }

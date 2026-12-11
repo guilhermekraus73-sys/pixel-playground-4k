@@ -8,7 +8,7 @@ export function requiresLocalDetails(method: CheckoutMethod): boolean {
 
 export function checkoutMethods(product: CheckoutProduct, currency: "MXN" | "EUR"): readonly CheckoutMethod[] {
   if (currency === "EUR") return ["bank", "card"];
-  return product === "potes" ? ["spei"] : ["spei", "card"];
+  return ["spei", "card"];
 }
 
 // The local transfer (SPEI / bank) is always the pre-selected option; the card
