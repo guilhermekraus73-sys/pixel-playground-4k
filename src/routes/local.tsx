@@ -8,8 +8,8 @@ import { startXpagCharge } from "@/lib/xpag.functions";
 import { formatEuro, formatMxn, localUnitCents, localTotalCents, projectorCheckoutUrl, mxCardCheckoutUrl } from "@/lib/product-price";
 import potesImg from "@/assets/potes-kit-24.png.asset.json";
 import { checkoutCopy, checkoutLangForCurrency } from "@/lib/checkout-copy";
-import { checkoutMethods, initialCheckoutMethod, type CheckoutMethod } from "@/lib/checkout-methods";
-import { withShippingDetails, type CheckoutShipping } from "@/lib/checkout-shipping";
+import { checkoutMethods, initialCheckoutMethod, requiresLocalDetails, type CheckoutMethod } from "@/lib/checkout-methods";
+import type { CheckoutShipping } from "@/lib/checkout-shipping";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
 
@@ -93,7 +93,7 @@ function Checkout() {
   const total = format(localTotalCents(product, currency, qty));
   const input = "h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/15";
   const submitPayment = () => {
-    if (method === "card") { window.location.assign(withShippingDetails(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty), name, email, shipping, currency)); return; }
+    if (method === "card") { window.location.assign(euro ? projectorCheckoutUrl(qty) : mxCardCheckoutUrl(qty)); return; }
     pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, shipping, qty, tracking: readTracking() } });
   };
 
@@ -125,7 +125,11 @@ function Checkout() {
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{c.methodNotes[method]}</p>
                 </section>
-                <section aria-labelledby="customer-details-heading" className="space-y-4 border-t border-border pt-6">
+                {!requiresLocalDetails(method) && <section aria-labelledby="card-payment-heading" className="space-y-3 border-t border-border pt-6">
+                  <h2 id="card-payment-heading" className="flex items-center gap-3 text-lg font-extrabold"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm text-primary">2</span>{c.cardTitle}</h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{c.cardDescription}</p>
+                </section>}
+                {requiresLocalDetails(method) && <section aria-labelledby="customer-details-heading" className="space-y-4 border-t border-border pt-6">
                   <h2 id="customer-details-heading" className="flex items-center gap-3 text-lg font-extrabold"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-sm text-primary">2</span>{c.shippingTitle}</h2>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block min-w-0"><span className="mb-2 block text-sm font-bold">{c.nameLabel} <span className="text-destructive">*</span></span>
@@ -147,7 +151,7 @@ function Checkout() {
                       </label>
                     ))}
                   </div>
-                </section>
+                </section>}
                 {result && !result.ok && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{result.error}</p>}
                 {pay.isError && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{c.payError}</p>}
                 <div className="space-y-3">

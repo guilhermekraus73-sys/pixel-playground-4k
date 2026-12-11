@@ -41,4 +41,4 @@ use the editor.
 - /local takes a product param (proyector|potes); unit prices come from localUnitCents in product-price.ts so the server and Utmify charge the right product. potes is MXN only and has no card option until a Shopify link exists.
 - Keep payment presentation shared in /local for every product; on mobile show the summary first before payment generation and generated instructions first afterward, so payment codes remain easy to find.
 - Keep offered payment methods and initial selection in browser-safe checkout-methods.ts so product-specific options stay consistent; default to card when available, otherwise SPEI.
-- Present payment selection, customer details, and shipping address together in /local; preserve shipping in existing xpag order context and prefill hosted card checkout with the same fields, keeping raw card data off this app.
+- Collect customer details and shipping address together in /local only for SPEI/bank transfers, preserving shipping in xpag order context; card selection shows a direct hosted checkout button, leaving all customer, shipping, and card entry to Shopify to avoid duplicate forms.

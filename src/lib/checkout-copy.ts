@@ -56,6 +56,8 @@ export type CheckoutCopy = {
   shipping: string;
   free: string;
   shippingTitle: string;
+  cardTitle: string;
+  cardDescription: string;
   shippingFields: { phone: string; postalCode: string; street: string; number: string; neighborhood: string; city: string; state: string };
   reassurance: { title: string; description: string; delivery: string };
 };
@@ -119,6 +121,8 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     shipping: "Envío",
     free: "Gratis",
     shippingTitle: "Tus datos de envío",
+    cardTitle: "Paga con tarjeta",
+    cardDescription: "Te llevamos a nuestra página de pago segura para completar tus datos, dirección y pago con tarjeta de crédito o débito.",
     reassurance: { title: "Devolución en 30 días", description: "Si no quedas satisfecho, puedes devolver tu compra dentro de los 30 días.", delivery: "Envío gratis a todo México con número de rastreo." },
     shippingFields: { phone: "Celular", postalCode: "Código postal", street: "Calle", number: "Número", neighborhood: "Colonia", city: "Ciudad / Municipio", state: "Estado" },
   },
@@ -180,6 +184,8 @@ export const checkoutCopy: Record<CheckoutLang, CheckoutCopy> = {
     shipping: "Spedizione",
     free: "Gratuita",
     shippingTitle: "I tuoi dati di spedizione",
+    cardTitle: "Paga con carta",
+    cardDescription: "Ti portiamo alla nostra pagina di pagamento sicura per inserire i tuoi dati, l’indirizzo e pagare con carta di credito o debito.",
     reassurance: { title: "Reso entro 30 giorni", description: "Se non sei soddisfatto, puoi restituire il tuo acquisto entro 30 giorni.", delivery: "Spedizione gratuita in tutta Italia con codice di tracciamento, senza importo minimo." },
     shippingFields: { phone: "Telefono", postalCode: "CAP", street: "Via", number: "Numero civico", neighborhood: "Località / Quartiere", city: "Città / Comune", state: "Provincia" },
   },
