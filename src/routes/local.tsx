@@ -47,6 +47,28 @@ function SpeiLogo({ small }: { small?: boolean }) {
   return <span className={`font-black tracking-wider ${small ? "text-xs" : "text-2xl"}`}><span className="text-blue-900">SP</span><span className="text-yellow-400">E</span><span className="text-blue-900">I</span></span>;
 }
 
+// The European Union flag as a disc: 12 upright five-pointed stars in a ring.
+function EuFlag({ className }: { className?: string }) {
+  const cx = 50, cy = 50, ring = 30, outer = 7.5, inner = outer * 0.382;
+  const stars = Array.from({ length: 12 }, (_, i) => {
+    const a = (Math.PI / 6) * i - Math.PI / 2;
+    const sx = cx + ring * Math.cos(a);
+    const sy = cy + ring * Math.sin(a);
+    const points = Array.from({ length: 10 }, (_, j) => {
+      const r = j % 2 === 0 ? outer : inner;
+      const ang = (Math.PI / 5) * j - Math.PI / 2;
+      return `${(sx + r * Math.cos(ang)).toFixed(2)},${(sy + r * Math.sin(ang)).toFixed(2)}`;
+    }).join(" ");
+    return <polygon key={i} points={points} fill="#FFCC00" />;
+  });
+  return (
+    <svg viewBox="0 0 100 100" className={className} role="img" aria-label="European Union flag">
+      <circle cx="50" cy="50" r="50" fill="#003399" />
+      {stars}
+    </svg>
+  );
+}
+
 function Step({ n, label, state }: { n: number; label: string; state: "done" | "active" | "todo" }) {
   return (
     <div className="flex items-center gap-2">
@@ -108,7 +130,7 @@ function Checkout() {
                   {(euro ? ["bank", "card"] as const : ["oxxo", "spei", "card"] as const).map((m) => (
                     <button key={m} onClick={() => setMethod(m)} className={`relative flex flex-col items-center gap-3 rounded-2xl border p-6 ${method === m ? "border-2 border-gray-900 bg-white" : "border-gray-200 bg-gray-50"}`}>
                       {method === m && <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs text-white">✓</span>}
-                      {m === "oxxo" ? <OxxoLogo /> : m === "spei" ? <SpeiLogo /> : m === "bank" ? <span className="text-2xl" aria-hidden="true">🏦</span> : <CardLogo />}
+                      {m === "oxxo" ? <OxxoLogo /> : m === "spei" ? <SpeiLogo /> : m === "bank" ? <EuFlag className="h-12 w-12" /> : <CardLogo />}
                       <span className="text-center font-bold">{m === "card" ? c.methods.card : m === "bank" ? c.methods.bank : m.toUpperCase()}</span>
                       <span className="text-sm text-gray-500">{total}</span>
                     </button>
@@ -125,6 +147,7 @@ function Checkout() {
                 <h1 className="text-2xl font-extrabold">{c.almost(name.split(" ")[0] ?? "")}</h1>
                 {result.method === "BANK_TRANSFER" ? (
                   <>
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50"><EuFlag className="h-12 w-12" /></div>
                     <p className="text-gray-600">{c.bankNote.before}<b>{formatEuro(Math.round(result.amount * 100))}</b>{c.bankNote.after}</p>
                     <p className="break-all rounded-2xl bg-gray-100 p-4 font-mono text-xl font-bold">{result.iban}</p>
                     <button onClick={() => navigator.clipboard.writeText(result.iban)} className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold">{c.copyIban}</button>
@@ -158,7 +181,7 @@ function Checkout() {
               <div className="flex justify-between border-b border-dashed border-gray-200 py-4 text-gray-600"><span>{c.subtotal}</span><b className="text-gray-900">{total}</b></div>
               <div className="flex items-end justify-between pt-4"><span className="font-bold">{c.total}</span><span className="text-2xl font-extrabold">{total}</span></div>
               <p className="mt-1 text-sm text-gray-500">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
-              <div className="mt-4 flex items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">{c.accept} {euro ? <span>IBAN</span> : <><OxxoLogo small /><SpeiLogo small /></>} <CardLogo small /></div>
+              <div className="mt-4 flex items-center gap-3 border-t border-gray-200 pt-4 text-xs font-semibold text-gray-500">{c.accept} {euro ? <span className="flex items-center gap-2"><EuFlag className="h-5 w-5" /> IBAN</span> : <><OxxoLogo small /><SpeiLogo small /></>} <CardLogo small /></div>
             </aside>
         </div>
         <p className="mt-8 text-center text-sm text-gray-500">{c.powered} <b className="italic text-gray-900">xpag</b></p>
