@@ -58,7 +58,7 @@ export function localCheckoutUrl(quantity: number, currency: "MXN" | "EUR" = "MX
 }
 
 // Contenedores herméticos MaxLock 24 piezas (/potes) — MXN only, paid through /local (xpag).
-export const potesPriceCents = 19900;
+export const potesPriceCents = 24900;
 export const potesOriginalPriceCents = 39900;
 export const potesDiscountPercent = Math.round(((potesOriginalPriceCents - potesPriceCents) / potesOriginalPriceCents) * 100);
 
