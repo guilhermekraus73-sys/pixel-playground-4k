@@ -4,9 +4,15 @@ vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => ({ inputValidator: (validate: (d: unknown) => unknown) => ({ handler: (handler: (arg: { data: unknown }) => unknown) => (arg: { data: unknown }) => handler({ data: validate(arg.data) }) }) }),
 }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => "lojahiper.online", getRequestIP: () => undefined }));
+const orderStore = vi.hoisted(() => new Map<string, unknown>());
+vi.mock("@/lib/checkout-orders.server", () => ({
+  saveCheckoutOrder: async (o: { orderId: string }) => { orderStore.set(o.orderId, o); return true; },
+  loadCheckoutOrder: async (id: string) => orderStore.get(id) ?? null,
+  resolveWebhookOrder: async (id: string) => orderStore.get(id) ?? null,
+}));
 
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { decodeOrder, sendUtmifyOrder, type UtmifyOrder } from "@/lib/utmify.server";
+import { sendUtmifyOrder, type UtmifyOrder } from "@/lib/utmify.server";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -29,7 +35,8 @@ it("creates a EUR 12.00 Italian charge and sends EUR amounts to Utmify", async (
   expect(pendingBody.commission).toMatchObject({ currency: "EUR", totalPriceInCents: 2400 });
   expect(pendingBody.products[0].priceInCents).toBe(1200);
   expect(pendingBody.customer).not.toHaveProperty("ip");
-  const order = decodeOrder(new URL(chargeBody.webhook_url).searchParams.get("o"));
+  expect(chargeBody.webhook_url).toBe("https://lojahiper.online/api/public/xpag-webhook");
+  const order = orderStore.get(chargeBody.external_id) as UtmifyOrder | undefined;
   if (!order) throw new Error("Missing webhook context");
   await sendUtmifyOrder(order, "paid");
   const paidCall = fetchMock.mock.calls[2];
@@ -66,7 +73,7 @@ it("preserves the complete shipping address in the xpag order context", async ()
   const call = fetchMock.mock.calls[0];
   if (!call) throw new Error("Missing charge request");
   const body = JSON.parse(call[1].body);
-  expect(decodeOrder(new URL(body.webhook_url).searchParams.get("o"))?.shipping).toEqual(shipping);
+  expect((orderStore.get(body.external_id) as UtmifyOrder | undefined)?.shipping).toEqual(shipping);
 });
 
 it("sends the buyer ip when it is known and omits it when it is missing", async () => {
@@ -82,4 +89,36 @@ it("sends the buyer ip when it is known and omits it when it is missing", async 
   const withoutIp = fetchMock.mock.calls[1];
   if (!withoutIp) throw new Error("Missing request without ip");
   expect(JSON.parse(withoutIp[1].body).customer).not.toHaveProperty("ip");
+});
+it("keeps the xpag webhook URL short even with long campaign names, so xpag cannot cut the order context", async () => {
+  vi.stubEnv("XPAG_CLIENT_ID", "test-id");
+  vi.stubEnv("XPAG_CLIENT_SECRET", "test-secret");
+  const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, amount: 249, clabe: "123456789012345678", transaction_id: "long-test" })));
+  vi.stubGlobal("fetch", fetchMock);
+  const tracking = { utm_source: "FB", utm_campaign: "CBO - POTES HERMETICOS — IMAGEM|120255759529310039", utm_medium: "CONJUNTO ABERTO MX 25-45 ".repeat(8) + "|120255759529310040", utm_content: "AD VIDEO ".repeat(20) + "|120255759529310041" };
+  await startXpagCharge({ data: { method: "SPEI", product: "potes", name: "Cliente Prueba", email: "cliente@example.com", qty: 1, tracking } });
+  const call = fetchMock.mock.calls[0];
+  if (!call) throw new Error("Missing charge request");
+  const body = JSON.parse(call[1].body);
+  expect(body.webhook_url.length).toBeLessThan(100);
+  expect((orderStore.get(body.external_id) as UtmifyOrder | undefined)?.tracking).toEqual(tracking);
+});
+
+it("reports a signed paid xpag webhook to Utmify with the stored campaign", async () => {
+  vi.stubEnv("XPAG_CLIENT_SECRET", "test-secret");
+  vi.stubEnv("UTMIFY_API_TOKEN", "test-token");
+  const fetchMock = vi.fn().mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", fetchMock);
+  const order: UtmifyOrder = { orderId: "POTES-WEBHOOK-1", method: "SPEI", currency: "MXN", product: "potes", name: "Cliente Prueba", email: "cliente@example.com", qty: 1, createdAt: "2026-12-13T01:49:38.052Z", tracking: { utm_source: "FB", utm_campaign: "CBO|123" } };
+  orderStore.set(order.orderId, order);
+  const raw = JSON.stringify({ type: "cashin", status: "confirmed", external_id: order.orderId, e2e: "e2e-1" });
+  const { createHmac } = await import("crypto");
+  const sig = createHmac("sha256", "test-secret").update(raw).digest("hex");
+  const { Route } = await import("@/routes/api/public/xpag-webhook");
+  const post = (Route.options.server as unknown as { handlers: { POST: (a: { request: Request }) => Promise<Response> } }).handlers.POST;
+  const res = await post({ request: new Request("https://lojahiper.online/api/public/xpag-webhook", { method: "POST", headers: { "x-webhook-signature": sig }, body: raw }) });
+  expect(res.status).toBe(200);
+  const sent = fetchMock.mock.calls[0];
+  if (!sent) throw new Error("Missing Utmify paid update");
+  expect(JSON.parse(sent[1].body)).toMatchObject({ orderId: order.orderId, status: "paid", trackingParameters: { utm_source: "FB", utm_campaign: "CBO|123" } });
 });

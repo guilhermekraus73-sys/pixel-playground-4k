@@ -4,6 +4,7 @@ import { z } from "zod";
 import { localTotalCents, checkoutProducts, isStandardEuroProduct } from "@/lib/product-price";
 import { shippingSchema } from "./checkout-shipping";
 import { createXpagCharge } from "./xpag.server";
+import { saveCheckoutOrder } from "./checkout-orders.server";
 import { encodeOrder, sendUtmifyOrder, type UtmifyOrder } from "./utmify.server";
 
 export const startXpagCharge = createServerFn({ method: "POST" })
@@ -31,6 +32,7 @@ export const startXpagCharge = createServerFn({ method: "POST" })
       tracking: data.tracking ?? {},
       ...(data.shipping ? { shipping: data.shipping } : {}),
     };
+    const saved = await saveCheckoutOrder(order);
     const result = await createXpagCharge({
       method: data.method,
       currency: data.currency,
@@ -39,8 +41,8 @@ export const startXpagCharge = createServerFn({ method: "POST" })
       email: data.email,
       description: data.product === "retro" ? "Game Retrô Ultra" : data.product === "potes" ? "MaxLock 24 piezas" : "Proyector 4K Gamer",
       externalId: order.orderId,
-      // Order context rides on our own webhook URL so the paid event can be sent to Utmify without a database.
-      webhookUrl: `https://${host}/api/public/xpag-webhook?o=${encodeOrder(order)}`,
+      // xpag truncates long webhook URLs, so the order context is stored and the URL stays short; legacy ?o= only if saving failed.
+      webhookUrl: saved ? `https://${host}/api/public/xpag-webhook` : `https://${host}/api/public/xpag-webhook?o=${encodeOrder(order)}`,
     });
     if (result.ok) await sendUtmifyOrder(order, "waiting_payment");
     return result;

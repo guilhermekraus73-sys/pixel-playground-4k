@@ -6,6 +6,12 @@ import { shippingSchema } from "@/lib/checkout-shipping";
 
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ inputValidator: (validate: (d: unknown) => unknown) => ({ handler: (handler: (arg: { data: unknown }) => unknown) => (arg: { data: unknown }) => handler({ data: validate(arg.data) }) }) }) }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => "lojahiper.online", getRequestIP: () => undefined }));
+const orderStore = vi.hoisted(() => new Map<string, unknown>());
+vi.mock("@/lib/checkout-orders.server", () => ({
+  saveCheckoutOrder: async (o: { orderId: string }) => { orderStore.set(o.orderId, o); return true; },
+  loadCheckoutOrder: async (id: string) => orderStore.get(id) ?? null,
+  resolveWebhookOrder: async (id: string) => orderStore.get(id) ?? null,
+}));
 import { startXpagCharge } from "@/lib/xpag.functions";
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 

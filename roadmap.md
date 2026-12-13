@@ -39,3 +39,9 @@
 - [x] Identify the published rejection: Utmify does not accept bank_transfer as paymentMethod.
 - [x] Replace the rejected method for pending and paid EUR notifications; 26 tests pass and both statuses return HTTP 200 SUCCESS from Utmify with isTest=true.
 - [ ] Recover the euro sale from 19:55 — blocked: waiting for its xpag webhook_url with original order and campaign details.
+
+# Webhook URL truncated by xpag
+- [x] Store order context in Lovable Cloud and send xpag a short webhook URL, so paid/refused updates keep product and campaign for every product and currency.
+- [x] Test the short URL with long campaign names and a signed paid webhook reaching Utmify with the stored campaign.
+- [ ] Resend Miguel's potes sale (POTES-1797126578052-appw6h) as pending and paid — blocked: the campaign ID was cut by xpag; waiting for it from the owner.
+- [ ] Update or remove the "Utmify GK" integration in the xpag panel — owner action: it uses a credential Utmify no longer has.
