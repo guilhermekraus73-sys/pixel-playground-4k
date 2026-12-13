@@ -1,5 +1,5 @@
 import bundle from "@/assets/game-4_2.webp.asset.json";
-import opening from "@/assets/game-4K_Wireless_Gaming_Bundle.webp.asset.json";
+import opening from "@/assets/game-opening-mxn.png.asset.json";
 import includedControllers from "@/assets/game-contorls_2_1.png.asset.json";
 import includedMemory from "@/assets/game-8GB-SD-card_3.png.asset.json";
 import screens from "@/assets/game-2_2.webp.asset.json";
