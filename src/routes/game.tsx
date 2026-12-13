@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Gamepad2, Monitor, ShieldCheck, Truck, WifiOff } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Gamepad2, Monitor, ShieldCheck, Tag, Truck, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { gameVersions, formatMxn, localCheckoutUrl } from "@/lib/product-price";
 import { gamePhotos, gameReviews, gameDemo, gameIncludedImages } from "@/lib/game-catalog";
@@ -34,6 +34,7 @@ function GamePage() {
   const [tutorial, setTutorial] = useState(false);
   useEffect(() => setReady(true), []);
   const version = gameVersions[versionIndex] ?? gameVersions[0];
+  const originalCents = Math.round(version.cents * 2.5);
   const photo = gamePhotos[photoIndex] ?? gamePhotos[0];
   const buy = () => { window.location.assign(localCheckoutUrl(1, "MXN", version.product)); };
   const cta = (compact = false) => <Button onClick={buy} className={`w-full whitespace-normal rounded-lg bg-primary font-extrabold text-primary-foreground hover:bg-primary/90 ${compact ? "min-h-12 px-3 text-sm" : "min-h-14 px-5 py-4 text-base"}`}>Lo quiero · {formatMxn(version.cents)}<ArrowRight className="shrink-0" /></Button>;
@@ -50,7 +51,7 @@ function GamePage() {
         <div id="versiones" className="scroll-mt-6 space-y-3">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Hasta 80,000 juegos · 2 controles incluidos</p>
           <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">GameStation Pro</h1>
-          <p className="text-2xl font-extrabold tracking-tight" aria-live="polite">{formatMxn(version.cents)}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2" aria-live="polite"><p className="text-2xl font-extrabold tracking-tight">{formatMxn(version.cents)}</p><p className="text-sm font-bold text-muted-foreground line-through">{formatMxn(originalCents).replace(" MXN", "")}</p><span className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-secondary-foreground"><Tag className="size-3" aria-hidden="true" />Ahorra 60%</span></div>
           <ul className="space-y-2 text-sm">{[[Gamepad2, "Dos controles inalámbricos incluidos"], [WifiOff, "No necesitas internet para jugar"], [Monitor, "Compatible con pantallas con HDMI"]].map(([Icon, text]) => { const ItemIcon = Icon as typeof Gamepad2; return <li key={String(text)} className="flex items-center gap-3"><ItemIcon className="h-5 w-5 shrink-0 text-primary" /><span>{String(text)}</span></li>; })}</ul>
           <div className="rounded-md bg-primary p-1 text-primary-foreground"><div className="flex items-center gap-3 rounded-sm border border-dashed border-primary-foreground/60 px-3 py-2"><CircleAlert className="size-5 shrink-0" aria-hidden="true" /><div><p className="text-sm font-extrabold">¡Queda poco inventario!</p><p className="mt-0.5 text-xs font-semibold">Próxima reposición: 18 de febrero</p></div></div></div>
           <fieldset className="space-y-2.5"><legend className="mb-3 w-full border-t border-border pt-3 text-xs font-extrabold uppercase tracking-wider">Elige la capacidad</legend>{gameVersions.map((item, i) => <button type="button" key={item.product} aria-label={`${item.games} juegos · ${formatMxn(item.cents)}`} aria-pressed={versionIndex === i} onClick={() => setVersionIndex(i)} className={`relative flex w-full items-center gap-3 rounded-lg border-2 px-3 py-3 text-left transition ${versionIndex === i ? "border-foreground bg-card" : "border-border hover:border-foreground/40"}`}><span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${versionIndex === i ? "border-foreground bg-foreground text-background" : "border-border"}`}>{versionIndex === i && <Check className="h-3 w-3" />}</span><span className="flex-1 font-bold">{item.games} juegos</span><span className="text-sm font-extrabold">{formatMxn(item.cents)}</span>{i > 0 && <span className="absolute -top-2.5 right-3 rounded bg-secondary px-2 py-1 text-[9px] font-extrabold uppercase text-secondary-foreground">{i === 1 ? "Más juegos" : "Máxima capacidad"}</span>}</button>)}</fieldset>
