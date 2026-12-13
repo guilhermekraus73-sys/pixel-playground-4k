@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { gameVersions, localUnitCents, localTotalCents, gameProductName } from "@/lib/product-price";
+import { gameVersions, localUnitCents, localTotalCents, localCardCheckoutUrl, gameProductName } from "@/lib/product-price";
 import { checkoutMethods, initialCheckoutMethod } from "@/lib/checkout-methods";
 
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ inputValidator: (validate: (d: unknown) => unknown) => ({ handler: (handler: (arg: { data: unknown }) => unknown) => (arg: { data: unknown }) => handler({ data: validate(arg.data) }) }) }) }));
@@ -15,12 +15,20 @@ it.each([
   ["game-20", 25900, "20,000"],
   ["game-40", 35900, "40,000"],
   ["game-80", 45900, "80,000"],
-] as const)("preserves %s price and capacity, with SPEI as its only option", (product, cents, games) => {
+] as const)("preserves %s price and capacity, with SPEI pre-selected alongside card", (product, cents, games) => {
   expect(localUnitCents(product, "MXN")).toBe(cents);
   expect(localTotalCents(product, "MXN", 2)).toBe(cents * 2);
   expect(gameProductName(product)).toBe(`GameStation Pro · ${games} juegos`);
-  expect(checkoutMethods(product, "MXN")).toEqual(["spei"]);
+  expect(checkoutMethods(product, "MXN")).toEqual(["spei", "card"]);
   expect(initialCheckoutMethod(product, "MXN")).toBe("spei");
+});
+
+it.each([
+  ["game-20", "51492209328225"],
+  ["game-40", "51492209360993"],
+  ["game-80", "51492209393761"],
+] as const)("uses the owner's %s card variant and preserves quantity", (product, variant) => {
+  expect(localCardCheckoutUrl(product, "MXN", 2)).toBe(`https://qqs5hg-h4.myshopify.com/cart/${variant}:2?channel=buy_button`);
 });
 
 it.each(gameVersions)("charges and reports $product with its exact MXN price and campaign", async (version) => {

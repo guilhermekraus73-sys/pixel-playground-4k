@@ -63,9 +63,9 @@ export const potesOriginalPriceCents = 39900;
 export const potesDiscountPercent = Math.round(((potesOriginalPriceCents - potesPriceCents) / potesOriginalPriceCents) * 100);
 
 export const gameVersions = [
-  { product: "game-20", games: "20,000", cents: 25900 },
-  { product: "game-40", games: "40,000", cents: 35900 },
-  { product: "game-80", games: "80,000", cents: 45900 },
+  { product: "game-20", games: "20,000", cents: 25900, cardVariant: "51492209328225" },
+  { product: "game-40", games: "40,000", cents: 35900, cardVariant: "51492209360993" },
+  { product: "game-80", games: "80,000", cents: 45900, cardVariant: "51492209393761" },
 ] as const;
 export const checkoutProducts = ["proyector", "potes", "retro", "projector-pt", "projector-es", "game-20", "game-40", "game-80"] as const;
 export type CheckoutProduct = typeof checkoutProducts[number];
@@ -76,6 +76,11 @@ export function gameProductName(product: CheckoutProduct) {
   const version = gameVersions.find((value) => value.product === product);
   return version ? `GameStation Pro · ${version.games} juegos` : "GameStation Pro";
 }
+export function gameCardCheckoutUrl(product: CheckoutProduct, quantity: number) {
+  const version = gameVersions.find((value) => value.product === product);
+  if (!version) return undefined;
+  return withCampaign(`https://qqs5hg-h4.myshopify.com/cart/${version.cardVariant}:${Math.max(1, Math.floor(quantity))}?channel=buy_button`);
+}
 export function isStandardEuroProduct(product: CheckoutProduct) {
   return product === "retro" || product === "projector-pt" || product === "projector-es";
 }
@@ -83,7 +88,7 @@ export const potesCardCheckoutUrl = (quantity: number) =>
   withCampaign(`https://qqs5hg-h4.myshopify.com/cart/51468640288865:${quantity}?channel=buy_button`);
 
 export function localCardCheckoutUrl(product: CheckoutProduct, currency: "MXN" | "EUR", quantity: number) {
-  if (isGameProduct(product)) return undefined;
+  if (isGameProduct(product)) return gameCardCheckoutUrl(product, quantity);
   if (product === "potes") return potesCardCheckoutUrl(quantity);
   if (product === "retro") return retroCheckoutUrl(quantity);
   return currency === "EUR" ? projectorCheckoutUrl(quantity) : mxCardCheckoutUrl(quantity);

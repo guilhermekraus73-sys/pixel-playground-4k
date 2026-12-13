@@ -7,7 +7,7 @@ export function requiresLocalDetails(method: CheckoutMethod): boolean {
 }
 
 export function checkoutMethods(product: CheckoutProduct, currency: "MXN" | "EUR"): readonly CheckoutMethod[] {
-  if (isGameProduct(product)) return ["spei"];
+  if (isGameProduct(product)) return ["spei", "card"];
   if (currency === "EUR") return ["bank", "card"];
   return ["spei", "card"];
 }

@@ -53,4 +53,4 @@
 - [x] Use the original opening image from the supplied reference, identifying its promotional claims as belonging to Orzyum.
 - [x] Add the owner's low-stock notice with next restock on February 18.
 - [ ] Add the owner's sales and rating figures beside the offer — waiting for the actual numbers.
-- [ ] Add GameStation card checkout alongside pre-selected SPEI — waiting for the owner's card links for each version.
+- [x] Add GameStation card checkout alongside pre-selected SPEI using the owner's three per-version Shopify links; verify each destination without creating charges.
