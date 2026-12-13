@@ -62,8 +62,20 @@ export const potesPriceCents = 24900;
 export const potesOriginalPriceCents = 39900;
 export const potesDiscountPercent = Math.round(((potesOriginalPriceCents - potesPriceCents) / potesOriginalPriceCents) * 100);
 
-export const checkoutProducts = ["proyector", "potes", "retro", "projector-pt", "projector-es"] as const;
+export const gameVersions = [
+  { product: "game-20", games: "20,000", cents: 25900 },
+  { product: "game-40", games: "40,000", cents: 35900 },
+  { product: "game-80", games: "80,000", cents: 45900 },
+] as const;
+export const checkoutProducts = ["proyector", "potes", "retro", "projector-pt", "projector-es", "game-20", "game-40", "game-80"] as const;
 export type CheckoutProduct = typeof checkoutProducts[number];
+export function isGameProduct(product: CheckoutProduct) {
+  return gameVersions.some((version) => version.product === product);
+}
+export function gameProductName(product: CheckoutProduct) {
+  const version = gameVersions.find((value) => value.product === product);
+  return version ? `GameStation Pro · ${version.games} juegos` : "GameStation Pro";
+}
 export function isStandardEuroProduct(product: CheckoutProduct) {
   return product === "retro" || product === "projector-pt" || product === "projector-es";
 }
@@ -71,6 +83,7 @@ export const potesCardCheckoutUrl = (quantity: number) =>
   withCampaign(`https://qqs5hg-h4.myshopify.com/cart/51468640288865:${quantity}?channel=buy_button`);
 
 export function localCardCheckoutUrl(product: CheckoutProduct, currency: "MXN" | "EUR", quantity: number) {
+  if (isGameProduct(product)) return undefined;
   if (product === "potes") return potesCardCheckoutUrl(quantity);
   if (product === "retro") return retroCheckoutUrl(quantity);
   return currency === "EUR" ? projectorCheckoutUrl(quantity) : mxCardCheckoutUrl(quantity);
@@ -82,6 +95,8 @@ export function checkoutCountry(product: CheckoutProduct, currency: "MXN" | "EUR
 }
 /** Unit price charged by /local for a product in a currency. */
 export function localUnitCents(product: CheckoutProduct, currency: "MXN" | "EUR") {
+  const game = gameVersions.find((version) => version.product === product);
+  if (game) return game.cents;
   if (product === "retro") return retroPriceCents;
   if (isStandardEuroProduct(product)) return productPriceCents;
   if (product === "potes") return potesPriceCents;
@@ -92,6 +107,7 @@ export function localTotalCents(product: CheckoutProduct, currency: "MXN" | "EUR
 }
 /** Original (struck) unit price shown in the /local order summary. */
 export function localOriginalUnitCents(product: CheckoutProduct, currency: "MXN" | "EUR") {
+  if (isGameProduct(product)) return localUnitCents(product, currency);
   if (product === "retro") return retroOriginalPriceCents;
   if (isStandardEuroProduct(product)) return originalPriceCents;
   if (product === "potes") return potesOriginalPriceCents;

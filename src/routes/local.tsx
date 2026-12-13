@@ -5,7 +5,8 @@ import { LoaderCircle, LockKeyhole, CreditCard, Landmark, Check, ArrowRight, Shi
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { startXpagCharge } from "@/lib/xpag.functions";
-import { formatEuro, formatMxn, localUnitCents, localOriginalUnitCents, localTotalCents, localCardCheckoutUrl, checkoutProducts, isStandardEuroProduct } from "@/lib/product-price";
+import { formatEuro, formatMxn, localUnitCents, localOriginalUnitCents, localTotalCents, localCardCheckoutUrl, checkoutProducts, isStandardEuroProduct, isGameProduct } from "@/lib/product-price";
+import gameImg from "@/assets/game-4_2.webp.asset.json";
 import potesImg from "@/assets/potes-kit-24.png.asset.json";
 import retroImg from "@/assets/retro_complete_set.png.asset.json";
 import { copyForCheckout, checkoutLangForCurrency } from "@/lib/checkout-copy";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/local")({
     const q = Number(search["qty"]);
     const product = checkoutProducts.find((value) => value === search["product"]) ?? "proyector";
     return { qty: Number.isFinite(q) && q >= 1 ? Math.min(10, Math.floor(q)) : 1, product,
-      currency: isStandardEuroProduct(product) || (search["currency"] === "EUR" && product !== "potes") ? "EUR" as const : "MXN" as const };
+      currency: isStandardEuroProduct(product) || (search["currency"] === "EUR" && product !== "potes" && !isGameProduct(product)) ? "EUR" as const : "MXN" as const };
   },
   head: ({ match }) => {
     const copy = copyForCheckout(match.search.currency, match.search.product);
@@ -194,14 +195,14 @@ function Checkout() {
             <aside className={`min-w-0 bg-background p-4 sm:p-5 md:sticky md:top-6 md:order-2 ${step === 3 ? "order-2" : "order-1"}`}>
               <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground sm:text-sm">{c.summary}</h2>
               <div className="mt-3 flex items-center gap-3 border-b border-border pb-3">
-                <img src={potes ? potesImg.url : product === "retro" ? retroImg.url : IMG} alt="" className="h-12 w-12 shrink-0 rounded-lg border object-contain" />
-                <div className="min-w-0 flex-1"><p className="text-sm font-bold leading-snug">{potes ? c.potesProduct : c.product}</p><p className="text-xs text-muted-foreground"><span className="line-through">{format(localOriginalUnitCents(product, currency))}</span> <b className="text-primary">{format(localUnitCents(product, currency))}</b></p></div>
+                <img src={isGameProduct(product) ? gameImg.url : potes ? potesImg.url : product === "retro" ? retroImg.url : IMG} alt="" className="h-12 w-12 shrink-0 rounded-lg border object-contain" />
+                <div className="min-w-0 flex-1"><p className="text-sm font-bold leading-snug">{potes ? c.potesProduct : c.product}</p><p className="text-xs text-muted-foreground">{!isGameProduct(product) && <span className="line-through">{format(localOriginalUnitCents(product, currency))}</span>} <b className="text-primary">{format(localUnitCents(product, currency))}</b></p></div>
               </div>
               <div className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-sm"><span className="text-muted-foreground">{c.quantity}</span>{step === 3 ? <b>{qty}</b> : <span className="flex items-center gap-2"><Button type="button" variant="outline" size="icon" aria-label={c.quantityLess} disabled={qty <= 1} onClick={() => setQty(qty - 1)} className="h-8 w-8 shrink-0 rounded-full"><Minus className="h-4 w-4" /></Button><b className="min-w-6 text-center">{qty}</b><Button type="button" variant="outline" size="icon" aria-label={c.quantityMore} disabled={qty >= 10} onClick={() => setQty(qty + 1)} className="h-8 w-8 shrink-0 rounded-full"><Plus className="h-4 w-4" /></Button></span>}</div>
               <div className="flex justify-between border-b border-border py-2.5 text-sm"><span className="text-muted-foreground">{c.shipping}</span><b className="text-primary">{c.free}</b></div>
               <div className="flex items-center justify-between gap-3 py-2.5"><span className="text-sm font-bold">{c.total}</span><span className="shrink-0 text-lg font-extrabold text-primary sm:text-xl">{total}</span></div>
               <p className="text-xs text-muted-foreground">{method === "card" ? c.methodTags.card : method === "bank" ? c.methodTags.bank : method.toUpperCase()} · {currency}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-[11px] font-semibold text-muted-foreground">{c.accept} {euro ? <span className="flex items-center gap-1.5"><EuFlag className="h-4 w-4" /> IBAN</span> : <SpeiLogo small />} <CardLogo small /></div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-[11px] font-semibold text-muted-foreground">{c.accept} {euro ? <span className="flex items-center gap-1.5"><EuFlag className="h-4 w-4" /> IBAN</span> : <SpeiLogo small />} {methods.includes("card") && <CardLogo small />}</div>
               <div className="mt-3 space-y-1.5 border-t border-border pt-3 text-xs leading-snug">
                 <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><p className="min-w-0 font-semibold text-muted-foreground">{c.reassurance.title}</p></div>
                 <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><p className="min-w-0 text-muted-foreground">{c.reassurance.delivery}</p></div>

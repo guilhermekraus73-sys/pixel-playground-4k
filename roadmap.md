@@ -45,3 +45,8 @@
 - [x] Test the short URL with long campaign names and a signed paid webhook reaching Utmify with the stored campaign.
 - [ ] Resend Miguel's potes sale (POTES-1797126578052-appw6h) as pending and paid — blocked: the campaign ID was cut by xpag; waiting for it from the owner.
 - [ ] Update or remove the "Utmify GK" integration in the xpag panel — owner action: it uses a credential Utmify no longer has.
+
+# GameStation Pro /game
+- [x] Import source photos, animation and installation tutorial; recreate Spanish sales structure with three MXN versions.
+- [x] Connect each version to /local SPEI and preserve product identity and price in xpag and Utmify.
+- [x] Verify version selection, checkout totals and mobile/desktop presentation without real charges.

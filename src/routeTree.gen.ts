@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GameRouteImport } from './routes/game'
 import { Route as LocalRouteImport } from './routes/local'
 import { Route as PotesRouteImport } from './routes/potes'
 import { Route as ProjetorRouteImport } from './routes/projetor'
@@ -21,6 +22,11 @@ import { Route as ApiPublicXpagWebhookRouteImport } from './routes/api/public/xp
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameRoute = GameRouteImport.update({
+  id: '/game',
+  path: '/game',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocalRoute = LocalRouteImport.update({
@@ -61,6 +67,7 @@ const ApiPublicXpagWebhookRoute = ApiPublicXpagWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/game': typeof GameRoute
   '/local': typeof LocalRoute
   '/potes': typeof PotesRoute
   '/projetor': typeof ProjetorRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/game': typeof GameRoute
   '/local': typeof LocalRoute
   '/potes': typeof PotesRoute
   '/projetor': typeof ProjetorRoute
@@ -82,6 +90,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/game': typeof GameRoute
   '/local': typeof LocalRoute
   '/potes': typeof PotesRoute
   '/projetor': typeof ProjetorRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/game'
     | '/local'
     | '/potes'
     | '/projetor'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/game'
     | '/local'
     | '/potes'
     | '/projetor'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/game'
     | '/local'
     | '/potes'
     | '/projetor'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GameRoute: typeof GameRoute
   LocalRoute: typeof LocalRoute
   PotesRoute: typeof PotesRoute
   ProjetorRoute: typeof ProjetorRoute
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game': {
+      id: '/game'
+      path: '/game'
+      fullPath: '/game'
+      preLoaderRoute: typeof GameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/local': {
@@ -197,6 +217,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GameRoute: GameRoute,
   LocalRoute: LocalRoute,
   PotesRoute: PotesRoute,
   ProjetorRoute: ProjetorRoute,

@@ -1,4 +1,4 @@
-import type { CheckoutProduct } from "./product-price";
+import { isGameProduct, type CheckoutProduct } from "./product-price";
 
 export type CheckoutMethod = "spei" | "card" | "bank";
 
@@ -7,6 +7,7 @@ export function requiresLocalDetails(method: CheckoutMethod): boolean {
 }
 
 export function checkoutMethods(product: CheckoutProduct, currency: "MXN" | "EUR"): readonly CheckoutMethod[] {
+  if (isGameProduct(product)) return ["spei"];
   if (currency === "EUR") return ["bank", "card"];
   return ["spei", "card"];
 }
