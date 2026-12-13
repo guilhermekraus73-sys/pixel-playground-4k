@@ -45,3 +45,4 @@ use the editor.
 - Collect customer details and shipping address together in /local only for SPEI/bank transfers, preserving shipping in xpag order context; card selection shows a direct hosted checkout button, leaving all customer, shipping, and card entry to Shopify to avoid duplicate forms.
 - Keep GameStation version prices and identities in product-price.ts; /game media and sourced reviews belong in game-catalog.ts so selecting a capacity preserves the same product in /local, xpag and Utmify. GameStation versions are MXN-only and SPEI-only until the owner supplies their card destinations.
 - Label imported third-party product testimonials with their source; do not present external-store customer counts, discounts, stock or guarantees as Loja Hiper facts.
+- Keep the GameStation player-story carousel in its own presentation component using the shared Embla carousel, so swipe, arrows and pagination stay separate from purchase logic.
