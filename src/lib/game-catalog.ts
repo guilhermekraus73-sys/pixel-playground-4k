@@ -1,5 +1,7 @@
 import bundle from "@/assets/game-4_2.webp.asset.json";
 import opening from "@/assets/game-4K_Wireless_Gaming_Bundle.webp.asset.json";
+import includedControllers from "@/assets/game-contorls_2_1.png.asset.json";
+import includedMemory from "@/assets/game-8GB-SD-card_3.png.asset.json";
 import screens from "@/assets/game-2_2.webp.asset.json";
 import consolePhoto from "@/assets/game-console.webp.asset.json";
 import players from "@/assets/game-console14.webp.asset.json";
@@ -23,6 +25,7 @@ export const gamePhotos = [
 ] as const;
 export const gameStories = [story1.url, story2.url, story3.url, story4.url, story5.url];
 export const gameDemo = { src: demo.url, poster: demoPoster.url };
+export const gameIncludedImages = { controllers: includedControllers.url, memory: includedMemory.url };
 export const gameReviews = [
   { name: "Cristian G.", title: "Una compra que vale la pena", text: "Con el Gamestick puedo tener más de 20,000 juegos por una fracción del precio. ¡Es la mejor compra que hice este año!", image: review1.url },
   { name: "Miguel R.", title: "Nostalgia instantánea", text: "Cuando lo conecté y vi los juegos de mi infancia, no lo podía creer. Todo funciona sin complicaciones, en segundos ya estaba jugando con mis hijos.", image: review2.url },
