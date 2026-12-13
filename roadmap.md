@@ -50,3 +50,5 @@
 - [x] Import source photos, animation and installation tutorial; recreate Spanish sales structure with three MXN versions.
 - [x] Connect each version to /local SPEI and preserve product identity and price in xpag and Utmify.
 - [x] Verify version selection, checkout totals and mobile/desktop presentation without real charges.
+- [x] Use the original opening image from the supplied reference, identifying its promotional claims as belonging to Orzyum.
+- [ ] Add the owner's stock, sales and rating figures beside the offer — waiting for the actual numbers.

@@ -1,4 +1,5 @@
 import bundle from "@/assets/game-4_2.webp.asset.json";
+import opening from "@/assets/game-4K_Wireless_Gaming_Bundle.webp.asset.json";
 import screens from "@/assets/game-2_2.webp.asset.json";
 import consolePhoto from "@/assets/game-console.webp.asset.json";
 import players from "@/assets/game-console14.webp.asset.json";
@@ -14,6 +15,7 @@ import demo from "@/assets/gamestation-demo.mp4.asset.json";
 import demoPoster from "@/assets/game-gifsample11-ezgif.com-optimize_1.gif.asset.json";
 
 export const gamePhotos = [
+  { src: opening.url, alt: "Imagen promocional de referencia de Orzyum: GameStation Pro con dos controles y caja" },
   { src: bundle.url, alt: "GameStation Pro con dos controles, receptor y cables" },
   { src: screens.url, alt: "GameStation Pro conectada a diferentes pantallas" },
   { src: consolePhoto.url, alt: "Experiencia de juego en televisión, monitor y proyector" },
