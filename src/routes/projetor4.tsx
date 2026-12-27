@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { formatMxn as formatEuro, mxDiscountPercent as discountPercent, mxInstallmentCents as installmentCents, mxOriginalPriceCents as originalPriceCents, mxPriceCents as productPriceCents, mxSavingsCents as savingsCents, localCheckoutUrl } from "@/lib/product-price";
+import { checkoutEnabled } from "@/lib/checkout-status";
+import { CheckoutClosedBanner } from "@/components/checkout-closed";
 
 const IMG = [
   "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238",
@@ -64,7 +66,7 @@ function Index() {
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState<number | null>(0);
   const [h, m, s] = useCountdown();
-  const buy = () => { window.location.href = localCheckoutUrl(qty); };
+  const buy = () => { if (checkoutEnabled) window.location.href = localCheckoutUrl(qty); };
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
@@ -72,6 +74,7 @@ function Index() {
         🚚 Envío gratis en todo México
 · Devolución en 30 días
       </div>
+      {!checkoutEnabled && <CheckoutClosedBanner lang="es" />}
       <header className="border-b border-border">
         <div className="mx-auto grid max-w-6xl grid-cols-1 justify-items-center gap-1.5 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:py-4">
           <span className="min-w-0 whitespace-nowrap font-display text-xl font-extrabold sm:text-2xl">Proyector <span className="text-primary">4K Gamer</span></span>
@@ -119,8 +122,8 @@ function Index() {
                   <span className="w-6 text-center font-bold">{qty}</span>
                   <button className="px-4 py-3 text-lg" onClick={() => setQty(qty + 1)}>+</button>
                 </div>
-                <button onClick={buy} className="flex-1 animate-pulse-soft rounded-xl bg-primary py-3 font-display text-lg font-extrabold text-primary-foreground shadow-glow transition hover:brightness-110">
-                  COMPRAR AHORA
+                <button onClick={buy} disabled={!checkoutEnabled} className="flex-1 animate-pulse-soft rounded-xl bg-primary py-3 font-display text-lg font-extrabold text-primary-foreground shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
+                  {checkoutEnabled ? "COMPRAR AHORA" : "COMPRA NO DISPONIBLE"}
                 </button>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
@@ -171,7 +174,7 @@ function Index() {
           <img src={STREAM} alt="Streaming" className="w-full rounded-2xl" />
           <p><b>⚙️ Calibración automática:</b> ¡olvídate de los ajustes manuales! El sistema garantiza que la proyección siempre quede perfecta.</p>
           <p className="font-bold">🎯 ¡Prepárate para vivir una experiencia audiovisual completa! Para juegos, películas o trabajo, este proyector es la elección correcta.</p>
-          <button onClick={buy} className="w-full rounded-xl bg-primary py-4 font-display text-lg font-extrabold text-primary-foreground shadow-glow">COMPRAR AHORA · {formatEuro(productPriceCents)}</button>
+          <button onClick={buy} disabled={!checkoutEnabled} className="w-full rounded-xl bg-primary py-4 font-display text-lg font-extrabold text-primary-foreground shadow-glow disabled:cursor-not-allowed disabled:opacity-60">{checkoutEnabled ? `COMPRAR AHORA · ${formatEuro(productPriceCents)}` : "COMPRA TEMPORALMENTE NO DISPONIBLE"}</button>
         </div>
       </section>
 
@@ -214,7 +217,7 @@ function Index() {
       <footer className="border-t border-border py-8 pb-28 text-center text-sm text-muted-foreground md:pb-8">© 2026 Proyector 4K Gamer · Vendido y enviado por Proyector 4K Gamer</footer>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-card p-3 md:hidden">
-        <button onClick={buy} className="w-full rounded-xl bg-primary py-3 font-display font-extrabold text-primary-foreground shadow-glow">COMPRAR AHORA · {formatEuro(productPriceCents)}</button>
+        <button onClick={buy} disabled={!checkoutEnabled} className="w-full rounded-xl bg-primary py-3 font-display font-extrabold text-primary-foreground shadow-glow disabled:opacity-60">{checkoutEnabled ? `COMPRAR AHORA · ${formatEuro(productPriceCents)}` : "COMPRA NO DISPONIBLE"}</button>
       </div>
     </div>
   );

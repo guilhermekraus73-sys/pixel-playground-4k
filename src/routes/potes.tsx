@@ -11,6 +11,8 @@ import dCaracteristicas from "@/assets/potes-desc-caracteristicas.jpg.asset.json
 import dSilicona from "@/assets/potes-desc-silicona-bpa.jpg.asset.json";
 import dUso from "@/assets/potes-desc-uso.jpg.asset.json";
 import dMedidas from "@/assets/potes-desc-medidas.jpg.asset.json";
+import { checkoutEnabled } from "@/lib/checkout-status";
+import { CheckoutClosedBanner } from "@/components/checkout-closed";
 
 const IMGS = [kit, tamanos, beneficios, alacena, cocina].map((a) => a.url);
 const TITLE = "MaxLock® Set de 24 Contenedores Herméticos + Regalo | Envío gratis México";
@@ -81,11 +83,11 @@ function Potes() {
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState<number | null>(0);
   const [h, m, s] = useCountdown();
-  const buy = () => { window.location.href = localCheckoutUrl(qty, "MXN", "potes"); };
-  const cta = "w-full rounded-xl bg-orange-500 py-4 text-lg font-extrabold uppercase tracking-wide text-white shadow-lg transition hover:bg-orange-600";
+  const buy = () => { if (checkoutEnabled) window.location.href = localCheckoutUrl(qty, "MXN", "potes"); };
+  const cta = "w-full rounded-xl bg-orange-500 py-4 text-lg font-extrabold uppercase tracking-wide text-white shadow-lg transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60";
   const ctaBlock = (label?: string, note?: string) => (
     <div className="mx-auto mt-8 max-w-xl text-center">
-      <button onClick={buy} className={cta}>{label ?? `¡Lo quiero por ${formatMxn(potesPriceCents)}!`}</button>
+      <button onClick={buy} disabled={!checkoutEnabled} className={cta}>{checkoutEnabled ? (label ?? `¡Lo quiero por ${formatMxn(potesPriceCents)}!`) : "Compra temporalmente no disponible"}</button>
       <p className="mt-2 text-xs text-gray-500">{note ?? "Envío gratis a todo México · Pago por SPEI"}</p>
     </div>
   );
@@ -93,6 +95,7 @@ function Potes() {
   return (
     <div lang="es" className="min-h-screen bg-white pb-24 font-sans text-gray-900 md:pb-0">
       <div className="bg-gray-900 py-2 text-center text-sm font-bold text-white">🚚 Envío gratis a todo México · Envío en 24 h con guía de rastreo</div>
+      {!checkoutEnabled && <CheckoutClosedBanner lang="es" />}
       <header className="border-b border-gray-200">
         <div className="mx-auto grid max-w-6xl grid-cols-1 justify-items-center gap-1 px-4 py-3 sm:flex sm:items-center sm:justify-between">
           <span className="whitespace-nowrap text-2xl font-extrabold tracking-tight">Max<span className="text-orange-500">Lock</span>®</span>
@@ -142,7 +145,7 @@ function Potes() {
                 <button onClick={() => setQty(Math.min(10, qty + 1))} className="px-4 py-2 text-xl" aria-label="Más">+</button>
               </div>
             </div>
-            <button onClick={buy} className={`${cta} mt-5`}>¡Comprar ahora con descuento!</button>
+            <button onClick={buy} disabled={!checkoutEnabled} className={`${cta} mt-5`}>{checkoutEnabled ? "¡Comprar ahora con descuento!" : "Compra temporalmente no disponible"}</button>
             <p className="mt-2 text-center text-sm text-orange-700">⚠️ Quedan pocas unidades en stock</p>
 
             <ul className="mt-5 grid gap-2 text-sm">
@@ -165,7 +168,7 @@ function Potes() {
                 <img src={src} alt={t} loading="lazy" className="w-full rounded-2xl object-contain" />
                 <h3 className="mt-4 text-xl font-extrabold">{t}</h3>
                 <p className="mt-1 text-gray-600">{d}</p>
-                {i === 2 && <button onClick={buy} className={`${cta} mt-6`}>¡Lo quiero por {formatMxn(potesPriceCents)}!</button>}
+                {i === 2 && <button onClick={buy} disabled={!checkoutEnabled} className={`${cta} mt-6`}>{checkoutEnabled ? `¡Lo quiero por ${formatMxn(potesPriceCents)}!` : "Compra temporalmente no disponible"}</button>}
               </div>
             ))}
           </div>
@@ -243,7 +246,7 @@ function Potes() {
         <section className="mx-auto mt-16 max-w-xl text-center">
           <h2 className="text-2xl font-extrabold">Tu cocina organizada desde hoy</h2>
           <p className="mt-2 text-gray-600">24 contenedores + regalo por solo <b className="text-orange-600">{formatMxn(potesPriceCents)}</b></p>
-          <button onClick={buy} className={`${cta} mt-5`}>¡Quiero mi set ahora!</button>
+          <button onClick={buy} disabled={!checkoutEnabled} className={`${cta} mt-5`}>{checkoutEnabled ? "¡Quiero mi set ahora!" : "Compra temporalmente no disponible"}</button>
         </section>
       </main>
 
@@ -251,7 +254,7 @@ function Potes() {
 
       <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-gray-200 bg-white p-3 md:hidden">
         <div className="min-w-0"><p className="text-xs text-gray-400 line-through">{formatMxn(potesOriginalPriceCents)}</p><p className="font-extrabold text-orange-600">{formatMxn(potesPriceCents)}</p></div>
-        <button onClick={buy} className="flex-1 rounded-xl bg-orange-500 py-3 font-extrabold uppercase text-white">Comprar ahora</button>
+        <button onClick={buy} disabled={!checkoutEnabled} className="flex-1 rounded-xl bg-orange-500 py-3 font-extrabold uppercase text-white disabled:opacity-60">{checkoutEnabled ? "Comprar ahora" : "No disponible"}</button>
       </div>
     </div>
   );

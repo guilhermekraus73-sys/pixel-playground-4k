@@ -12,6 +12,7 @@ import retroImg from "@/assets/retro_complete_set.png.asset.json";
 import { copyForCheckout, checkoutLangForCurrency } from "@/lib/checkout-copy";
 import { checkoutMethods, initialCheckoutMethod, requiresLocalDetails, type CheckoutMethod } from "@/lib/checkout-methods";
 import type { CheckoutShipping } from "@/lib/checkout-shipping";
+import { checkoutEnabled, checkoutClosedCopy } from "@/lib/checkout-status";
 
 const IMG = "https://mimolar.online/cdn/shop/files/imagem-do-whatsapp-de-2024-09-17-as-11-36-50_0045c032-ae0d2183240e62c4df17265848858515-640-0_1024x.webp?v=1793143238";
 
@@ -99,9 +100,26 @@ function Checkout() {
   const total = format(localTotalCents(product, currency, qty));
   const input = "h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/15";
   const submitPayment = () => {
+    if (!checkoutEnabled) return;
     if (method === "card") { const url = localCardCheckoutUrl(product, currency, qty); if (url) window.location.assign(url); return; }
     pay.mutate({ data: { method: euro ? "BANK_TRANSFER" : "SPEI", currency, product, name, email, shipping, qty, tracking: readTracking() } });
   };
+
+  if (!checkoutEnabled) {
+    const closed = checkoutClosedCopy(lang);
+    return (
+      <div lang={lang} className="theme-checkout flex min-h-screen items-center justify-center bg-muted px-4 font-sans text-foreground">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-background p-8 text-center shadow-sm">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-100 text-amber-700">
+            <LockKeyhole className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <h1 className="mt-5 text-xl font-extrabold sm:text-2xl">{closed.title}</h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{closed.note}</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{closed.badge}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div lang={lang} className={`theme-checkout min-h-screen bg-muted font-sans text-foreground ${potes ? "theme-checkout-potes" : ""}`}>

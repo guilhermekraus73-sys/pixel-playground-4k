@@ -6,6 +6,7 @@ import { shippingSchema } from "./checkout-shipping";
 import { createXpagCharge } from "./xpag.server";
 import { saveCheckoutOrder } from "./checkout-orders.server";
 import { encodeOrder, sendUtmifyOrder, type UtmifyOrder } from "./utmify.server";
+import { checkoutEnabled } from "./checkout-status";
 
 export const startXpagCharge = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -22,6 +23,7 @@ export const startXpagCharge = createServerFn({ method: "POST" })
       .refine(d => (d.product !== "potes" && !isGameProduct(d.product)) || d.currency === "MXN", { message: "Invalid currency for product" }).refine(d => !isStandardEuroProduct(d.product) || d.currency === "EUR", { message: "Invalid currency for product" }).parse(d),
   )
   .handler(async ({ data }) => {
+    if (!checkoutEnabled) return { ok: false as const, error: "Checkout temporariamente desativado." };
     const host = getRequestHeader("x-forwarded-host") ?? getRequestHeader("host");
     // Amount always comes from the shared price module, never from the browser.
     const amount = localTotalCents(data.product, data.currency, data.qty) / 100;

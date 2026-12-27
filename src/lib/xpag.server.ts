@@ -1,3 +1,5 @@
+import { checkoutEnabled } from "./checkout-status";
+
 const BASE = "https://api.xpag.global";
 
 export type XpagCharge =
@@ -7,6 +9,7 @@ export type XpagCharge =
   | { ok: false; error: string };
 
 export async function createXpagCharge(input: { method: "OXXO" | "SPEI" | "BANK_TRANSFER"; currency?: "MXN" | "EUR"; amount: number; name: string; email: string; externalId: string; webhookUrl: string; description?: string }): Promise<XpagCharge> {
+  if (!checkoutEnabled) return { ok: false, error: "Checkout temporariamente desativado." };
   const id = process.env["XPAG_CLIENT_ID"];
   const secret = process.env["XPAG_CLIENT_SECRET"];
   if (!id || !secret) return { ok: false, error: "El pago aún no está configurado. Inténtalo más tarde." };

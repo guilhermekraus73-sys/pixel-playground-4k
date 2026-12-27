@@ -6,6 +6,8 @@ import completeSet from "@/assets/retro_complete_set.png.asset.json";
 import boxControllers from "@/assets/retro_box_controllers.png.asset.json";
 import accessories from "@/assets/retro_accessories.png.asset.json";
 import { retroGames, retroConsoles } from "@/lib/retro-catalog";
+import { checkoutEnabled } from "@/lib/checkout-status";
+import { CheckoutClosedBanner } from "@/components/checkout-closed";
 
 const productPhotos = [
   { src: completeSet.url, alt: "Game Stick com dois comandos, caixa e acessórios" },
@@ -55,6 +57,13 @@ function useCountdown() {
 }
 
 function Buy({ qty }: { qty: number }) {
+  if (!checkoutEnabled) {
+    return (
+      <Button disabled className="h-auto w-full whitespace-normal rounded-lg px-4 py-4 text-base font-black uppercase opacity-60 sm:text-lg">
+        🔒 Comprar agora – indisponível
+      </Button>
+    );
+  }
   return (
     <Button
       onClick={() => { window.location.href = localCheckoutUrl(qty, "EUR", "retro"); }}
@@ -75,6 +84,7 @@ function Retro() {
       <div className="bg-primary px-3 py-2 text-center text-xs font-bold uppercase text-primary-foreground sm:text-sm">
         🚚 Envio grátis para todo Portugal · Devolução em 30 dias
       </div>
+      {!checkoutEnabled && <CheckoutClosedBanner lang="pt" />}
       <header className="border-b border-border py-4 text-center">
         <span className="text-2xl font-black italic tracking-tight">GAME<span className="text-primary">RETRÔ</span> <span className="rounded bg-primary px-2 text-base not-italic text-primary-foreground">ULTRA</span></span>
       </header>
