@@ -30,3 +30,18 @@ export function isValidCpf(value: string) {
 export const isValidPhone = (value: string) => { const n = onlyDigits(value).length; return n === 10 || n === 11; };
 export const isValidCep = (value: string) => onlyDigits(value).length === 8;
 export const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+
+export type CepAddress = { endereco: string; bairro: string; cidade: string; uf: string };
+/** Looks a CEP up in the public ViaCEP service; null when it does not exist or the lookup fails. */
+export async function lookupCep(value: string, signal?: AbortSignal): Promise<CepAddress | null> {
+  const cep = onlyDigits(value);
+  if (cep.length !== 8) return null;
+  try {
+    const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`, signal ? { signal } : {});
+    if (!res.ok) return null;
+    const data = (await res.json()) as Record<string, unknown>;
+    if (data["erro"]) return null;
+    const text = (key: string) => (typeof data[key] === "string" ? (data[key] as string) : "");
+    return { endereco: text("logradouro"), bairro: text("bairro"), cidade: text("localidade"), uf: text("uf") };
+  } catch { return null; }
+}

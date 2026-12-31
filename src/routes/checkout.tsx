@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BadgeCheck, Check, CircleDollarSign, Headset, Minus, Plus, ShieldCheck, Star, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StoreFooter, StoreHeader } from "@/components/gelacar-shell";
 import { gelacarName, gelacarThumb } from "@/lib/gelacar-catalog";
-import { isValidCep, isValidCpf, isValidEmail, isValidPhone, maskCep, maskCpf, maskPhone } from "@/lib/br-forms";
+import { isValidCep, isValidCpf, isValidEmail, isValidPhone, lookupCep, maskCep, maskCpf, maskPhone } from "@/lib/br-forms";
 import { formatBrl, gelacarMaxQuantity, gelacarPixDiscountCents, gelacarPixDiscountPercent, gelacarPixTotalCents, gelacarQuantity, gelacarSubtotalCents } from "@/lib/product-price";
 
 type CheckoutSearch = { qty?: number; lado?: string; tipo?: string; marca?: string; modelo?: string; ano?: string; cor?: string; placa?: string };
@@ -69,6 +69,24 @@ function CheckoutPage() {
   const [form, setForm] = useState({ nome: "", email: "", cpf: "", celular: "", cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const [cepStatus, setCepStatus] = useState<"idle" | "loading" | "found" | "missing">("idle");
+  const cepRequest = useRef<AbortController | null>(null);
+  const changeCep = async (value: string) => {
+    const cep = maskCep(value);
+    set("cep", cep);
+    cepRequest.current?.abort();
+    if (!isValidCep(cep)) { setCepStatus("idle"); return; }
+    const request = new AbortController();
+    cepRequest.current = request;
+    setCepStatus("loading");
+    const address = await lookupCep(cep, request.signal);
+    if (request.signal.aborted) return;
+    if (!address) { setCepStatus("missing"); return; }
+    setForm((f) => ({ ...f, endereco: address.endereco || f.endereco, bairro: address.bairro || f.bairro, cidade: address.cidade || f.cidade, uf: address.uf || f.uf }));
+    setErrors((e) => { const { cep: _c, endereco: _e, bairro: _b, cidade: _ci, uf: _u, ...rest } = e; return rest; });
+    setCepStatus("found");
+    document.getElementById(address.endereco ? "ck-numero" : "ck-endereco")?.focus();
+  };
   const custom = textKeys.flatMap((key) => (search[key] ? [`${customLabels[key]}: ${search[key]}`] : [])).join("; ");
   const subtotal = gelacarSubtotalCents(qty);
   const pix = step === 2;
@@ -167,7 +185,10 @@ function CheckoutPage() {
 
               {step === 1 && <>
                 <StepTitle n={2}>Entrega</StepTitle>
-                <Field id="ck-cep" label="CEP" error={errors["cep"]}><Input {...input("cep")} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" onChange={(e) => set("cep", maskCep(e.target.value))} /></Field>
+                <Field id="ck-cep" label="CEP" error={errors["cep"]}><Input {...input("cep")} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" onChange={(e) => { void changeCep(e.target.value); }} /></Field>
+                <p role="status" data-testid="cep-status" className="-mt-2 min-h-4 text-xs text-muted-foreground">
+                  {cepStatus === "loading" ? "Buscando endereço..." : cepStatus === "found" ? "Endereço preenchido. Confira e informe o número." : cepStatus === "missing" ? "Não encontramos esse CEP. Preencha o endereço abaixo." : ""}
+                </p>
                 <Field id="ck-endereco" label="Endereço" error={errors["endereco"]}><Input {...input("endereco")} autoComplete="address-line1" placeholder="Rua, Avenida..." onChange={(e) => set("endereco", e.target.value)} /></Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field id="ck-numero" label="Número" error={errors["numero"]}><Input {...input("numero")} placeholder="123" onChange={(e) => set("numero", e.target.value)} /></Field>
