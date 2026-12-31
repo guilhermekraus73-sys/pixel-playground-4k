@@ -54,3 +54,9 @@
 - [x] Add the owner's low-stock notice with next restock on February 18.
 - [ ] Add the owner's sales and rating figures beside the offer — waiting for the actual numbers.
 - [x] Add GameStation card checkout alongside pre-selected SPEI using the owner's three per-version Shopify links; verify each destination without creating charges.
+
+# GelaCar at /
+- [x] Recreate the reference GelaCar page at / in BRL with imported photos and video; Game Retrô Ultra moved to /retro.
+- [x] Build the three-step /checkout (dados, entrega, pagamento) with Pix only.
+- [ ] Connect the Pix payment at the last checkout step — owner will integrate it himself.
+- [ ] Add the owner's own review count and rating to the GelaCar page — waiting for the real numbers.

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as LocalRouteImport } from './routes/local'
 import { Route as PotesRouteImport } from './routes/potes'
@@ -17,11 +18,17 @@ import { Route as ProjetorRouteImport } from './routes/projetor'
 import { Route as Projetor3RouteImport } from './routes/projetor3'
 import { Route as Projetor4RouteImport } from './routes/projetor4'
 import { Route as ProyectorRouteImport } from './routes/proyector'
+import { Route as RetroRouteImport } from './routes/retro'
 import { Route as ApiPublicXpagWebhookRouteImport } from './routes/api/public/xpag-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameRoute = GameRouteImport.update({
@@ -59,6 +66,11 @@ const ProyectorRoute = ProyectorRouteImport.update({
   path: '/proyector',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RetroRoute = RetroRouteImport.update({
+  id: '/retro',
+  path: '/retro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicXpagWebhookRoute = ApiPublicXpagWebhookRouteImport.update({
   id: '/api/public/xpag-webhook',
   path: '/api/public/xpag-webhook',
@@ -67,6 +79,7 @@ const ApiPublicXpagWebhookRoute = ApiPublicXpagWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/checkout': typeof CheckoutRoute
   '/game': typeof GameRoute
   '/local': typeof LocalRoute
   '/potes': typeof PotesRoute
@@ -74,10 +87,12 @@ export interface FileRoutesByFullPath {
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
+  '/retro': typeof RetroRoute
   '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/checkout': typeof CheckoutRoute
   '/game': typeof GameRoute
   '/local': typeof LocalRoute
   '/potes': typeof PotesRoute
@@ -85,11 +100,13 @@ export interface FileRoutesByTo {
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
+  '/retro': typeof RetroRoute
   '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/checkout': typeof CheckoutRoute
   '/game': typeof GameRoute
   '/local': typeof LocalRoute
   '/potes': typeof PotesRoute
@@ -97,12 +114,14 @@ export interface FileRoutesById {
   '/projetor3': typeof Projetor3Route
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
+  '/retro': typeof RetroRoute
   '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/checkout'
     | '/game'
     | '/local'
     | '/potes'
@@ -110,10 +129,12 @@ export interface FileRouteTypes {
     | '/projetor3'
     | '/projetor4'
     | '/proyector'
+    | '/retro'
     | '/api/public/xpag-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/checkout'
     | '/game'
     | '/local'
     | '/potes'
@@ -121,10 +142,12 @@ export interface FileRouteTypes {
     | '/projetor3'
     | '/projetor4'
     | '/proyector'
+    | '/retro'
     | '/api/public/xpag-webhook'
   id:
     | '__root__'
     | '/'
+    | '/checkout'
     | '/game'
     | '/local'
     | '/potes'
@@ -132,11 +155,13 @@ export interface FileRouteTypes {
     | '/projetor3'
     | '/projetor4'
     | '/proyector'
+    | '/retro'
     | '/api/public/xpag-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CheckoutRoute: typeof CheckoutRoute
   GameRoute: typeof GameRoute
   LocalRoute: typeof LocalRoute
   PotesRoute: typeof PotesRoute
@@ -144,6 +169,7 @@ export interface RootRouteChildren {
   Projetor3Route: typeof Projetor3Route
   Projetor4Route: typeof Projetor4Route
   ProyectorRoute: typeof ProyectorRoute
+  RetroRoute: typeof RetroRoute
   ApiPublicXpagWebhookRoute: typeof ApiPublicXpagWebhookRoute
 }
 
@@ -154,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game': {
@@ -205,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProyectorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/retro': {
+      id: '/retro'
+      path: '/retro'
+      fullPath: '/retro'
+      preLoaderRoute: typeof RetroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/xpag-webhook': {
       id: '/api/public/xpag-webhook'
       path: '/api/public/xpag-webhook'
@@ -217,6 +257,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CheckoutRoute: CheckoutRoute,
   GameRoute: GameRoute,
   LocalRoute: LocalRoute,
   PotesRoute: PotesRoute,
@@ -224,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   Projetor3Route: Projetor3Route,
   Projetor4Route: Projetor4Route,
   ProyectorRoute: ProyectorRoute,
+  RetroRoute: RetroRoute,
   ApiPublicXpagWebhookRoute: ApiPublicXpagWebhookRoute,
 }
 export const routeTree = rootRouteImport

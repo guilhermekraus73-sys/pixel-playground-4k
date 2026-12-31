@@ -15,6 +15,13 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
+  it("keeps the Game Retrô Ultra page at /retro and the GelaCar checkout at /checkout", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/retro").at(-1)?.routeId).toBe("/retro");
+    expect(router.matchRoutes("/checkout").at(-1)?.routeId).toBe("/checkout");
+  });
+
   it("matches the Italian projector page at /projetor3", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

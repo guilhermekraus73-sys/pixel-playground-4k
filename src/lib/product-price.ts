@@ -118,3 +118,43 @@ export function localOriginalUnitCents(product: CheckoutProduct, currency: "MXN"
   if (product === "potes") return potesOriginalPriceCents;
   return currency === "EUR" ? originalPriceCents : mxOriginalPriceCents;
 }
+
+// GelaCar (/) — BRL, Pix only, paid through /checkout.
+export const gelacarUnitCents = 29310;
+export const gelacarPairCents = 52758;
+export const gelacarOriginalUnitCents = 47775;
+export const gelacarOriginalPairCents = 95551;
+export const gelacarPixDiscountPercent = 5;
+export const gelacarMaxQuantity = 10;
+export function gelacarQuantity(quantity: number) {
+  return Number.isFinite(quantity) ? Math.min(gelacarMaxQuantity, Math.max(1, Math.floor(quantity))) : 1;
+}
+/** Every pair is charged at the pair price; an odd unit is charged at the single price. */
+export function gelacarSubtotalCents(quantity: number) {
+  const qty = gelacarQuantity(quantity);
+  return Math.floor(qty / 2) * gelacarPairCents + (qty % 2) * gelacarUnitCents;
+}
+export function gelacarOriginalCents(quantity: number) {
+  const qty = gelacarQuantity(quantity);
+  return Math.floor(qty / 2) * gelacarOriginalPairCents + (qty % 2) * gelacarOriginalUnitCents;
+}
+export function gelacarPixDiscountCents(quantity: number) {
+  return Math.round((gelacarSubtotalCents(quantity) * gelacarPixDiscountPercent) / 100);
+}
+export function gelacarPixTotalCents(quantity: number) {
+  return gelacarSubtotalCents(quantity) - gelacarPixDiscountCents(quantity);
+}
+/** Discount shown on the offer cards: original price against the Pix total. */
+export function gelacarDiscountPercent(quantity: number) {
+  const original = gelacarOriginalCents(quantity);
+  return Math.floor(((original - gelacarPixTotalCents(quantity)) / original) * 100);
+}
+export function formatBrl(cents: number) {
+  const [whole = "0", decimals = "00"] = (cents / 100).toFixed(2).split(".");
+  return `R$ ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${decimals}`;
+}
+export type GelacarCustomization = { lado: string; tipo: string; marca: string; modelo: string; ano: string; cor: string; placa: string };
+export function gelacarCheckoutUrl(quantity: number, custom: GelacarCustomization) {
+  const query = new URLSearchParams({ qty: String(gelacarQuantity(quantity)), ...custom });
+  return withCampaign(`/checkout?${query.toString()}`);
+}
