@@ -19,6 +19,7 @@ import { Route as Projetor3RouteImport } from './routes/projetor3'
 import { Route as Projetor4RouteImport } from './routes/projetor4'
 import { Route as ProyectorRouteImport } from './routes/proyector'
 import { Route as RetroRouteImport } from './routes/retro'
+import { Route as ApiPublicWiinpayWebhookRouteImport } from './routes/api/public/wiinpay-webhook'
 import { Route as ApiPublicXpagWebhookRouteImport } from './routes/api/public/xpag-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,11 @@ const RetroRoute = RetroRouteImport.update({
   path: '/retro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWiinpayWebhookRoute = ApiPublicWiinpayWebhookRouteImport.update({
+  id: '/api/public/wiinpay-webhook',
+  path: '/api/public/wiinpay-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicXpagWebhookRoute = ApiPublicXpagWebhookRouteImport.update({
   id: '/api/public/xpag-webhook',
   path: '/api/public/xpag-webhook',
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
   '/retro': typeof RetroRoute
+  '/api/public/wiinpay-webhook': typeof ApiPublicWiinpayWebhookRoute
   '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
   '/retro': typeof RetroRoute
+  '/api/public/wiinpay-webhook': typeof ApiPublicWiinpayWebhookRoute
   '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRoutesById {
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/projetor4': typeof Projetor4Route
   '/proyector': typeof ProyectorRoute
   '/retro': typeof RetroRoute
+  '/api/public/wiinpay-webhook': typeof ApiPublicWiinpayWebhookRoute
   '/api/public/xpag-webhook': typeof ApiPublicXpagWebhookRoute
 }
 export interface FileRouteTypes {
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/projetor4'
     | '/proyector'
     | '/retro'
+    | '/api/public/wiinpay-webhook'
     | '/api/public/xpag-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/projetor4'
     | '/proyector'
     | '/retro'
+    | '/api/public/wiinpay-webhook'
     | '/api/public/xpag-webhook'
   id:
     | '__root__'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/projetor4'
     | '/proyector'
     | '/retro'
+    | '/api/public/wiinpay-webhook'
     | '/api/public/xpag-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   Projetor4Route: typeof Projetor4Route
   ProyectorRoute: typeof ProyectorRoute
   RetroRoute: typeof RetroRoute
+  ApiPublicWiinpayWebhookRoute: typeof ApiPublicWiinpayWebhookRoute
   ApiPublicXpagWebhookRoute: typeof ApiPublicXpagWebhookRoute
 }
 
@@ -245,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RetroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wiinpay-webhook': {
+      id: '/api/public/wiinpay-webhook'
+      path: '/api/public/wiinpay-webhook'
+      fullPath: '/api/public/wiinpay-webhook'
+      preLoaderRoute: typeof ApiPublicWiinpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/xpag-webhook': {
       id: '/api/public/xpag-webhook'
       path: '/api/public/xpag-webhook'
@@ -266,6 +286,7 @@ const rootRouteChildren: RootRouteChildren = {
   Projetor4Route: Projetor4Route,
   ProyectorRoute: ProyectorRoute,
   RetroRoute: RetroRoute,
+  ApiPublicWiinpayWebhookRoute: ApiPublicWiinpayWebhookRoute,
   ApiPublicXpagWebhookRoute: ApiPublicXpagWebhookRoute,
 }
 export const routeTree = rootRouteImport

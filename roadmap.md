@@ -61,5 +61,6 @@
 - [x] Add searchable brand and model lists from the reference, with manual fallback and verify selection reaches checkout.
 - [x] Recreate the reference GelaCar page at / in BRL with imported photos and video; Game Retrô Ultra moved to /retro.
 - [x] Build the three-step /checkout (dados, entrega, pagamento) with Pix only.
-- [ ] Connect the Pix payment at the last checkout step — owner will integrate it himself.
+- [x] Connect the last checkout step to WiinPay Pix (QR code, copy-and-paste code, automatic confirmation, Utmify pending/paid).
+- [ ] Verify a real Pix end to end — blocked: waiting for the owner's WiinPay API key (WIINPAY_API_KEY).
 - [ ] Add the owner's own review count and rating to the GelaCar page — waiting for the real numbers.

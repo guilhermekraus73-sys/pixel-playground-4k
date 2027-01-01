@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BadgeCheck, Check, CircleDollarSign, Headset, Minus, Plus, ShieldCheck, Star, Truck } from "lucide-react";
+import { BadgeCheck, Check, Headset, Minus, Plus, ShieldCheck, Star, Truck } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { GelacarPixPayment } from "@/components/gelacar-pix-payment";
+import { startGelacarPix } from "@/lib/gelacar-order.functions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StoreFooter, StoreHeader } from "@/components/gelacar-shell";
@@ -57,6 +61,14 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
+const reserved = new Set(["qty", ...textKeys]);
+function readTracking() {
+  const out: Record<string, string> = {};
+  try { Object.assign(out, JSON.parse(sessionStorage.getItem("hiper-campaign-v1") || "{}")); } catch { /* no stored campaign */ }
+  new URLSearchParams(window.location.search).forEach((v, k) => { if (!reserved.has(k)) out[k] = v; });
+  return Object.fromEntries(Object.entries(out).filter(([k, v]) => k.length <= 40 && typeof v === "string").slice(0, 20).map(([k, v]) => [k, v.slice(0, 500)]));
+}
+
 function StepTitle({ n, children }: { n: number; children: ReactNode }) {
   return <h2 className="flex items-center gap-2 text-lg font-bold"><span className="grid size-6 place-items-center rounded-full bg-primary text-xs text-primary-foreground">{n}</span>{children}</h2>;
 }
@@ -65,7 +77,6 @@ function CheckoutPage() {
   const search = Route.useSearch();
   const [qty, setQty] = useState(gelacarQuantity(search.qty ?? 1));
   const [step, setStep] = useState(0);
-  const [done, setDone] = useState(false);
   const [form, setForm] = useState({ nome: "", email: "", cpf: "", celular: "", cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -89,6 +100,11 @@ function CheckoutPage() {
   };
   const custom = textKeys.flatMap((key) => (search[key] ? [`${customLabels[key]}: ${search[key]}`] : [])).join("; ");
   const subtotal = gelacarSubtotalCents(qty);
+  const startPix = useServerFn(startGelacarPix);
+  const pay = useMutation({ mutationFn: startPix });
+  const charge = pay.data?.ok ? pay.data.charge : null;
+  const payError = pay.isError ? "Não foi possível gerar o Pix agora. Tente novamente." : pay.data && !pay.data.ok ? pay.data.error : "";
+  const done = Boolean(charge);
   const pix = step === 2;
   const total = pix ? gelacarPixTotalCents(qty) : subtotal;
 
@@ -111,7 +127,11 @@ function CheckoutPage() {
     setErrors(e);
     if (Object.keys(e).length) return;
     if (step < 2) setStep(step + 1);
-    else setDone(true);
+    else {
+      const custom = Object.fromEntries(textKeys.flatMap((key) => (search[key] ? [[key, search[key]]] : [])));
+      pay.mutate({ data: { qty, ...form, custom, tracking: readTracking() } });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const input = (key: keyof typeof form) => ({ id: `ck-${key}`, value: form[key], "aria-invalid": Boolean(errors[key]), className: "h-11 bg-background" });
@@ -162,13 +182,8 @@ function CheckoutPage() {
             <div className="mt-4 rounded-lg bg-muted p-3 lg:hidden">{totals}</div>
           </section>
 
-          {done ? (
-            <section role="status" className="rounded-xl border border-border bg-card p-6 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-full bg-accent text-primary"><CircleDollarSign className="size-6" /></span>
-              <h2 className="mt-3 text-lg font-bold">Pagamento por Pix em ativação</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Recebemos os dados do seu pedido de {formatBrl(total)}, mas o código Pix ainda não está disponível. Nenhum valor foi cobrado.</p>
-              <Button variant="outline" className="mt-4" onClick={() => setDone(false)}>Voltar ao pedido</Button>
-            </section>
+          {charge ? (
+            <GelacarPixPayment charge={charge} onNewPix={() => pay.reset()} />
           ) : (
             <form noValidate onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-4">
               {step === 0 && <>
@@ -228,9 +243,10 @@ function CheckoutPage() {
                 </div>
                 <div className="rounded-lg bg-muted p-3">{totals}</div>
                 <div className="grid grid-cols-[1fr_2fr] gap-2">
-                  <Button type="button" variant="outline" className="h-12 font-bold" onClick={() => setStep(1)}>Voltar</Button>
-                  <Button type="submit" variant="secondary" className="h-12 font-bold hover:bg-secondary/90">Finalizar Pedido</Button>
+                  <Button type="button" variant="outline" className="h-12 font-bold" disabled={pay.isPending} onClick={() => setStep(1)}>Voltar</Button>
+                  <Button type="submit" variant="secondary" disabled={pay.isPending} className="h-12 font-bold hover:bg-secondary/90">{pay.isPending ? "Gerando Pix..." : "Finalizar Pedido"}</Button>
                 </div>
+                {payError && <p role="alert" className="text-sm font-semibold text-destructive">{payError}</p>}
               </>}
             </form>
           )}

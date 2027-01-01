@@ -74,3 +74,27 @@ describe("Brazilian checkout fields", () => {
     expect(maskCep("01310100")).toBe("01310-100");
   });
 });
+
+import { pixStatus, readWiinpayPayment, wiinpayNoticeClaimsPaid } from "@/lib/wiinpay";
+import { gelacarOrderSchema } from "@/lib/gelacar-order";
+
+describe("GelaCar Pix via WiinPay", () => {
+  const lookup = (status: string, total: number) => readWiinpayPayment({ data: { payment: { status, total, value: total - 5 } } });
+  it("counts an order as paid only when WiinPay says paid and the amount covers it", () => {
+    expect(pixStatus(lookup("paid", 189.9), 18990)).toBe("paid");
+    expect(pixStatus(lookup("PAID", 100), 18990)).toBe("pending");
+    expect(pixStatus(lookup("pending", 189.9), 18990)).toBe("pending");
+    expect(pixStatus(readWiinpayPayment({ data: { payment: { status: "PAID" } } }), 18990)).toBe("pending");
+    expect(pixStatus(lookup("EXPIRED", 189.9), 18990)).toBe("expired");
+  });
+  it("reads a paid claim from a notice only as a retry hint", () => {
+    expect(wiinpayNoticeClaimsPaid({ data: { status: "PAID" } })).toBe(true);
+    expect(wiinpayNoticeClaimsPaid({ status: "pending" })).toBe(false);
+  });
+  it("rejects an order with an invalid CPF and never accepts an amount from the browser", () => {
+    const order = { qty: 1, nome: "Maria Cruz", email: "maria@gmail.com", cpf: "529.982.247-25", celular: "(11) 98888-7777", cep: "01310-100", endereco: "Avenida Paulista", numero: "100", complemento: "", bairro: "Bela Vista", cidade: "São Paulo", uf: "SP", custom: {} };
+    expect(gelacarOrderSchema.safeParse(order).success).toBe(true);
+    expect(gelacarOrderSchema.safeParse({ ...order, cpf: "111.111.111-11" }).success).toBe(false);
+    expect("cents" in gelacarOrderSchema.parse({ ...order, cents: 1 })).toBe(false);
+  });
+});
