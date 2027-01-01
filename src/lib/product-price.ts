@@ -122,8 +122,8 @@ export function localOriginalUnitCents(product: CheckoutProduct, currency: "MXN"
 // GelaCar (/) — BRL, Pix only, paid through /checkout.
 export const gelacarUnitCents = 13990;
 export const gelacarPairCents = 20990;
-export const gelacarOriginalUnitCents = 47775;
-export const gelacarOriginalPairCents = 95551;
+export const gelacarOriginalUnitCents = 32990;
+export const gelacarOriginalPairCents = 67990;
 export const gelacarPixDiscountPercent = 5;
 export const gelacarMaxQuantity = 10;
 export function gelacarQuantity(quantity: number) {

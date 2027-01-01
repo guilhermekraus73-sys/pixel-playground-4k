@@ -49,8 +49,8 @@ describe("GelaCar prices", () => {
     expect(formatBrl(gelacarPixTotalCents(2))).toBe("R$ 199,40");
   });
   it("updates the offer discounts for the new prices", () => {
-    expect(gelacarDiscountPercent(1)).toBe(72);
-    expect(gelacarDiscountPercent(2)).toBe(79);
+    expect(gelacarDiscountPercent(1)).toBe(59);
+    expect(gelacarDiscountPercent(2)).toBe(70);
   });
   it("keeps the quantity between 1 and 10", () => {
     expect(gelacarQuantity(0)).toBe(1);
