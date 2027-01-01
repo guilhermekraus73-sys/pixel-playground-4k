@@ -6,6 +6,7 @@ import type { PixStatus } from "./wiinpay";
 
 const custom = z.string().trim().max(40).optional();
 export const gelacarOrderSchema = z.object({
+  product: z.enum(["gelacar", "aquaclean"]).default("gelacar"),
   qty: z.number().int().min(1).max(gelacarMaxQuantity),
   nome: z.string().trim().min(3).max(120),
   email: z.string().trim().toLowerCase().max(200).refine(isValidEmail),
@@ -26,4 +27,4 @@ export type GelacarPixCharge = { orderId: string; pixCode: string; cents: number
 export type GelacarPixResult = { ok: true; charge: GelacarPixCharge } | { ok: false; error: string };
 export type GelacarPixCheck = { status: PixStatus };
 /** Unguessable order code: it is what lets the buyer's page and the payment notice look an order up. */
-export const gelacarOrderIdPattern = /^GELA-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+export const gelacarOrderIdPattern = /^(GELA|AQUA)-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;

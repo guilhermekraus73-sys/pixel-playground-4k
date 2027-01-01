@@ -8,7 +8,7 @@ import type { GelacarPixCharge } from "@/lib/gelacar-order";
 import { formatBrl } from "@/lib/product-price";
 import type { PixStatus } from "@/lib/wiinpay";
 
-export function GelacarPixPayment({ charge, onNewPix }: { charge: GelacarPixCharge; onNewPix: () => void }) {
+export function GelacarPixPayment({ charge, onNewPix, product = "gelacar" }: { charge: GelacarPixCharge; onNewPix: () => void; product?: "gelacar" | "aquaclean" }) {
   const check = useServerFn(checkGelacarPix);
   const [status, setStatus] = useState<PixStatus>("pending");
   const [copied, setCopied] = useState(false);
@@ -30,7 +30,7 @@ export function GelacarPixPayment({ charge, onNewPix }: { charge: GelacarPixChar
     <section aria-label="Pagamento Pix" className="rounded-xl border border-border bg-card p-6 text-center">
       <CheckCircle2 className="mx-auto size-12 text-primary" aria-hidden="true" />
       <h2 className="mt-3 text-lg font-bold">Pagamento confirmado</h2>
-      <p role="status" className="mt-2 text-sm text-muted-foreground">Recebemos seu Pix de {formatBrl(charge.cents)}. Seu GelaCar já vai para produção e você recebe as novidades do pedido por e-mail.</p>
+      <p role="status" className="mt-2 text-sm text-muted-foreground">Recebemos seu Pix de {formatBrl(charge.cents)}. {product === "aquaclean" ? "Seu pedido do AquaClean foi confirmado." : "Seu GelaCar já vai para produção e você recebe as novidades do pedido por e-mail."}</p>
     </section>
   );
   if (status === "expired") return (

@@ -9,17 +9,19 @@ import { startGelacarPix } from "@/lib/gelacar-order.functions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StoreFooter, StoreHeader } from "@/components/gelacar-shell";
+import { aquacleanPhotos } from "@/lib/aquaclean-catalog";
 import { gelacarName, gelacarThumb } from "@/lib/gelacar-catalog";
 import { isValidCep, isValidCpf, isValidEmail, isValidPhone, lookupCep, maskCep, maskCpf, maskPhone } from "@/lib/br-forms";
-import { formatBrl, gelacarMaxQuantity, gelacarPixDiscountCents, gelacarPixDiscountPercent, gelacarPixTotalCents, gelacarQuantity, gelacarSubtotalCents } from "@/lib/product-price";
+import { brPixSubtotalCents, brPixTotalCents, formatBrl, gelacarMaxQuantity, gelacarPixDiscountCents, gelacarPixDiscountPercent, gelacarQuantity } from "@/lib/product-price";
 
-type CheckoutSearch = { qty?: number; lado?: string; tipo?: string; marca?: string; modelo?: string; ano?: string; cor?: string; placa?: string };
+type CheckoutSearch = { product?: "aquaclean"; qty?: number; lado?: string; tipo?: string; marca?: string; modelo?: string; ano?: string; cor?: string; placa?: string };
 const textKeys = ["lado", "tipo", "marca", "modelo", "ano", "cor", "placa"] as const;
 const customLabels = { lado: "Vista", tipo: "Tipo", marca: "Marca", modelo: "Modelo", ano: "Ano", cor: "Cor", placa: "Nome na placa" } as const;
 
 export const Route = createFileRoute("/checkout")({
   validateSearch: (search: Record<string, unknown>): CheckoutSearch => {
     const out: CheckoutSearch = {};
+    if (search["product"] === "aquaclean") out.product = "aquaclean";
     const qty = Number(search["qty"]);
     if (Number.isFinite(qty) && qty >= 1) out.qty = gelacarQuantity(qty);
     for (const key of textKeys) {
@@ -31,9 +33,9 @@ export const Route = createFileRoute("/checkout")({
   },
   head: () => ({
     meta: [
-      { title: "Finalizar pedido | GelaCar – Loja Hiper" },
-      { name: "description", content: "Finalize o pedido do seu GelaCar personalizado: dados pessoais, entrega e pagamento por Pix." },
-      { property: "og:title", content: "Finalizar pedido | GelaCar" },
+      { title: "Finalizar pedido por Pix | Loja Hiper" },
+      { name: "description", content: "Finalize seu pedido: dados pessoais, entrega e pagamento por Pix." },
+      { property: "og:title", content: "Finalizar pedido por Pix | Loja Hiper" },
       { property: "og:description", content: "Dados pessoais, entrega e pagamento por Pix em três passos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -61,7 +63,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
-const reserved = new Set(["qty", ...textKeys]);
+const reserved = new Set(["product", "qty", ...textKeys]);
 function readTracking() {
   const out: Record<string, string> = {};
   try { Object.assign(out, JSON.parse(sessionStorage.getItem("hiper-campaign-v1") || "{}")); } catch { /* no stored campaign */ }
@@ -75,6 +77,10 @@ function StepTitle({ n, children }: { n: number; children: ReactNode }) {
 
 function CheckoutPage() {
   const search = Route.useSearch();
+  const product = search.product ?? "gelacar";
+  const aqua = product === "aquaclean";
+  const productName = aqua ? "AquaClean — Bivolt" : gelacarName;
+  const productThumb = aqua ? aquacleanPhotos[0] : gelacarThumb;
   const [qty, setQty] = useState(gelacarQuantity(search.qty ?? 1));
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({ nome: "", email: "", cpf: "", celular: "", cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "" });
@@ -98,15 +104,15 @@ function CheckoutPage() {
     setCepStatus("found");
     document.getElementById(address.endereco ? "ck-numero" : "ck-endereco")?.focus();
   };
-  const custom = textKeys.flatMap((key) => (search[key] ? [`${customLabels[key]}: ${search[key]}`] : [])).join("; ");
-  const subtotal = gelacarSubtotalCents(qty);
+  const custom = (aqua ? [] : textKeys).flatMap((key) => (search[key] ? [`${customLabels[key]}: ${search[key]}`] : [])).join("; ");
+  const subtotal = brPixSubtotalCents(product, qty);
   const startPix = useServerFn(startGelacarPix);
   const pay = useMutation({ mutationFn: startPix });
   const charge = pay.data?.ok ? pay.data.charge : null;
   const payError = pay.isError ? "Não foi possível gerar o Pix agora. Tente novamente." : pay.data && !pay.data.ok ? pay.data.error : "";
   const done = Boolean(charge);
   const pix = step === 2;
-  const total = pix ? gelacarPixTotalCents(qty) : subtotal;
+  const total = pix ? brPixTotalCents(product, qty) : subtotal;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -128,8 +134,8 @@ function CheckoutPage() {
     if (Object.keys(e).length) return;
     if (step < 2) setStep(step + 1);
     else {
-      const custom = Object.fromEntries(textKeys.flatMap((key) => (search[key] ? [[key, search[key]]] : [])));
-      pay.mutate({ data: { qty, ...form, custom, tracking: readTracking() } });
+      const custom = Object.fromEntries((aqua ? [] : textKeys).flatMap((key) => (search[key] ? [[key, search[key]]] : [])));
+      pay.mutate({ data: { product, qty, ...form, custom, tracking: readTracking() } });
       return;
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -140,15 +146,15 @@ function CheckoutPage() {
     <dl className="space-y-1.5 text-sm">
       <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatBrl(subtotal)}</dd></div>
       <div className="flex justify-between"><dt>Entrega de 3 a 7 dias úteis</dt><dd>{step > 0 ? formatBrl(0) : "—"}</dd></div>
-      {pix && <div className="flex justify-between"><dt>Desconto Pix ({gelacarPixDiscountPercent}%)</dt><dd>- {formatBrl(gelacarPixDiscountCents(qty))}</dd></div>}
+      {pix && !aqua && <div className="flex justify-between"><dt>Desconto Pix ({gelacarPixDiscountPercent}%)</dt><dd>- {formatBrl(gelacarPixDiscountCents(qty))}</dd></div>}
       <div className="flex justify-between border-t border-border pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatBrl(total)}</dd></div>
     </dl>
   );
 
   return (
-    <div className="theme-gelacar min-h-screen bg-muted text-foreground">
+    <div className={`${aqua ? "theme-aquaclean" : "theme-gelacar"} min-h-screen bg-muted text-foreground`}>
       <StoreHeader secure />
-      <div className="bg-primary px-3 py-2 text-center text-xs text-primary-foreground">Pagando por Pix você ganha <b>{gelacarPixDiscountPercent}% de desconto</b></div>
+      <div className="bg-primary px-3 py-2 text-center text-xs text-primary-foreground">{aqua ? "Finalize seu AquaClean com pagamento por Pix" : <>Pagando por Pix você ganha <b>{gelacarPixDiscountPercent}% de desconto</b></>}</div>
 
       <main className="mx-auto grid max-w-5xl gap-4 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 space-y-4">
@@ -165,9 +171,9 @@ function CheckoutPage() {
           <section className="rounded-xl border border-border bg-card p-4" aria-label="Resumo do pedido">
             <p className="text-xs font-bold uppercase tracking-wide">Resumo ({qty})</p>
             <div className="mt-3 flex gap-3">
-              <img src={gelacarThumb} alt="" width={64} height={80} className="h-20 w-16 shrink-0 rounded-md border border-border object-contain" />
+              <img src={productThumb} alt="" width={64} height={80} className="h-20 w-16 shrink-0 rounded-md border border-border object-contain" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{gelacarName}</p>
+                <p className="text-sm font-medium">{productName}</p>
                 {custom && <p className="mt-1 text-xs italic text-muted-foreground">{custom}</p>}
                 <p className="mt-1 text-sm font-bold">{formatBrl(subtotal)}</p>
                 {!done && (
@@ -183,7 +189,7 @@ function CheckoutPage() {
           </section>
 
           {charge ? (
-            <GelacarPixPayment charge={charge} onNewPix={() => pay.reset()} />
+            <GelacarPixPayment product={product} charge={charge} onNewPix={() => pay.reset()} />
           ) : (
             <form noValidate onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-4">
               {step === 0 && <>
@@ -238,7 +244,7 @@ function CheckoutPage() {
                   <span className="grid size-4 place-items-center rounded-full border-2 border-primary"><span className="size-2 rounded-full bg-primary" /></span>
                   <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-bold lowercase text-secondary-foreground">pix</span>
                   <span className="text-sm font-bold">Pix</span>
-                  <span className="text-xs font-bold text-primary">{gelacarPixDiscountPercent}% OFF</span>
+                  {!aqua && <span className="text-xs font-bold text-primary">{gelacarPixDiscountPercent}% OFF</span>}
                   <span className="ml-auto rounded bg-primary px-2 py-1 text-[10px] font-bold uppercase text-primary-foreground">Aprovação imediata</span>
                 </div>
                 <div className="rounded-lg bg-muted p-3">{totals}</div>
@@ -252,7 +258,7 @@ function CheckoutPage() {
           )}
 
           <ul className="divide-y divide-border rounded-xl border border-border bg-card px-4">
-            {trust.map(([Icon, title, text]) => (
+            {(aqua ? trust.filter(([, title]) => title !== "Produto personalizado") : trust).map(([Icon, title, text]) => (
               <li key={title} className="flex gap-3 py-4">
                 <Icon className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div>
@@ -268,15 +274,15 @@ function CheckoutPage() {
         <aside className="hidden rounded-xl border border-border bg-card p-4 lg:block" aria-label="Total do pedido">
           <p className="text-xs font-bold uppercase tracking-wide">Resumo do pedido</p>
           <div className="mt-3 flex gap-3 border-b border-border pb-4">
-            <img src={gelacarThumb} alt="" width={48} height={60} className="h-14 w-11 shrink-0 rounded-md border border-border object-contain" />
-            <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm">{gelacarName}</p><p className="text-xs text-muted-foreground">Qtd: {qty}</p></div>
+            <img src={productThumb} alt="" width={48} height={60} className="h-14 w-11 shrink-0 rounded-md border border-border object-contain" />
+            <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm">{productName}</p><p className="text-xs text-muted-foreground">Qtd: {qty}</p></div>
             <p className="text-sm font-bold">{formatBrl(subtotal)}</p>
           </div>
           <div className="mt-4">{totals}</div>
           <p className="mt-3 flex items-center gap-1 text-xs text-muted-foreground"><Check className="size-3.5" />Pagamento somente por Pix</p>
         </aside>
       </main>
-      <StoreFooter />
+      {aqua ? <footer className="border-t bg-background p-6 text-center text-sm text-muted-foreground">Loja Hiper · AquaClean · Pagamento por Pix</footer> : <StoreFooter />}
     </div>
   );
 }

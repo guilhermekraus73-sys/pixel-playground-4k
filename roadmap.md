@@ -6,7 +6,9 @@
 # AquaClean /aquaclean
 - [x] Import reference gallery, product video and description images; recreate the page at /aquaclean.
 - [x] Verify gallery, cart quantities/totals, payment-not-ready notice, accordions and desktop/mobile layout with external marketing scripts isolated.
-- [ ] Connect purchase destination — waiting for the owner's checkout choice and confirmation of the reference price.
+- [x] Connect AquaClean to WiinPay Pix at R$ 199,90 per unit, preserving its identity in checkout and Utmify.
+- [x] Verify AquaClean purchase links, quantity, server amounts, simulated payment confirmation and GelaCar regression checks (23 tests and desktop/mobile browser checks).
+- [ ] Verify a real paid AquaClean Pix and receipt in Utmify — blocked: requires an actual payment after publishing.
 
 # Mobile payment presentation
 - [x] Center payment options and generated instructions for all products using /local.

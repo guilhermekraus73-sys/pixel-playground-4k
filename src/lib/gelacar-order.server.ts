@@ -1,6 +1,6 @@
 // GelaCar Pix orders: stored in checkout_orders, charged through WiinPay, reported to Utmify.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { gelacarPixTotalCents } from "./product-price";
+import { brPixTotalCents } from "./product-price";
 import { gelacarName } from "./gelacar-catalog";
 import { onlyDigits } from "./br-forms";
 import type { GelacarOrderInput, GelacarPixResult } from "./gelacar-order";
@@ -13,7 +13,7 @@ const trackingKeys = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", 
 const utc = (iso: string) => iso.slice(0, 19).replace("T", " ");
 
 export type GelacarOrder = Omit<GelacarOrderInput, "tracking"> & {
-  kind: "gelacar"; orderId: string; cents: number; createdAt: string; tracking: Record<string, string>;
+  kind: "gelacar" | "aquaclean"; orderId: string; cents: number; createdAt: string; tracking: Record<string, string>;
   ip?: string; paymentId?: string; paidAt?: string;
 };
 
@@ -27,7 +27,7 @@ async function sendGelacarUtmify(order: GelacarOrder, status: "waiting_payment" 
     orderId: order.orderId, platform: "WiinPay", paymentMethod: "pix", status,
     createdAt: utc(order.createdAt), approvedDate: order.paidAt ? utc(order.paidAt) : null, refundedAt: null,
     customer: { name: order.nome, email: order.email, phone: `55${onlyDigits(order.celular)}`, document: onlyDigits(order.cpf), country: "BR", ...(order.ip ? { ip: order.ip } : {}) },
-    products: [{ id: "gelacar", name: gelacarName, planId: null, planName: null, quantity: order.qty, priceInCents: Math.round(order.cents / order.qty) }],
+    products: [{ id: order.kind, name: order.kind === "aquaclean" ? "AquaClean — Bivolt" : gelacarName, planId: null, planName: null, quantity: order.qty, priceInCents: Math.round(order.cents / order.qty) }],
     trackingParameters: Object.fromEntries(trackingKeys.map((k) => [k, order.tracking[k] ?? null])),
     commission: { totalPriceInCents: order.cents, gatewayFeeInCents: fee, userCommissionInCents: order.cents - fee, currency: "BRL" },
     isTest: false,
@@ -47,9 +47,9 @@ export async function createGelacarPix(input: GelacarOrderInput, ip: string | un
   const failed = { ok: false as const, error: "Não foi possível gerar o Pix agora. Tente novamente." };
   const { tracking, ...rest } = input;
   const order: GelacarOrder = {
-    ...rest, kind: "gelacar", orderId: `GELA-${crypto.randomUUID()}`,
+    ...rest, kind: input.product, orderId: `${input.product === "aquaclean" ? "AQUA" : "GELA"}-${crypto.randomUUID()}`,
     // The amount always comes from the shared price module, never from the browser.
-    cents: gelacarPixTotalCents(input.qty), createdAt: new Date().toISOString(), tracking: tracking ?? {}, ...(ip ? { ip } : {}),
+    cents: brPixTotalCents(input.product, input.qty), createdAt: new Date().toISOString(), tracking: tracking ?? {}, ...(ip ? { ip } : {}),
   };
   // Saved before charging: without the order there is no way to confirm or ship a paid Pix.
   const { error } = await supabaseAdmin.from("checkout_orders").insert({ order_id: order.orderId, context: order as never });
@@ -57,7 +57,7 @@ export async function createGelacarPix(input: GelacarOrderInput, ip: string | un
   try {
     const charge = await createWiinpayCharge({
       key, cents: order.cents, name: order.nome, email: order.email,
-      description: `GelaCar x${order.qty} ${order.orderId.slice(0, 13)}`, webhookUrl: `${webhookBase}?o=${order.orderId}`,
+      description: `${order.kind === "aquaclean" ? "AquaClean" : "GelaCar"} x${order.qty} ${order.orderId.slice(0, 13)}`, webhookUrl: `${webhookBase}?o=${order.orderId}`,
     });
     order.paymentId = charge.paymentId;
     const linked = await saveContext(order);
@@ -75,7 +75,7 @@ export async function confirmGelacarPix(orderId: string): Promise<{ status: PixS
   const { data, error } = await supabaseAdmin.from("checkout_orders").select("context").eq("order_id", orderId).maybeSingle();
   if (error) throw new Error(error.message);
   const order = data?.context as unknown as GelacarOrder | undefined;
-  if (order?.kind !== "gelacar") return { status: "unknown", reported: true };
+  if (order?.kind !== "gelacar" && order?.kind !== "aquaclean") return { status: "unknown", reported: true };
   if (order.paidAt) return { status: "paid", reported: true };
   const key = process.env["WIINPAY_API_KEY"];
   if (!key || !order.paymentId) return { status: "pending", reported: true };

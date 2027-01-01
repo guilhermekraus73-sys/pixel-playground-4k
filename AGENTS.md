@@ -47,3 +47,5 @@ use the editor.
 - Label imported third-party product testimonials with their source; do not present external-store customer counts, discounts, stock or guarantees as Loja Hiper facts.
 - Keep the GameStation player-story carousel in its own presentation component using the shared Embla carousel, so swipe, arrows and pagination stay separate from purchase logic.
 - The GelaCar offer (/ and /checkout) is BRL and Pix-only with its own checkout, separate from /local and xpag; its bundle prices and Pix discount live in product-price.ts and its media/copy in gelacar-catalog.ts. Its Pix is charged server-side through WiinPay (gelacar-order.server.ts, amount from product-price.ts, order stored in checkout_orders); WiinPay notices are unsigned, so a sale counts as paid only after the server re-reads status and amount from WiinPay, never from the browser or the notice body.
+
+- AquaClean reuses the BRL /checkout and WiinPay order flow with explicit product identity and AQUA order IDs; prices stay server-computed separately from GelaCar bundles, preserving legacy GELA orders.
