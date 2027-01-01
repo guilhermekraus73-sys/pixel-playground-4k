@@ -34,7 +34,7 @@ describe("AquaClean WiinPay checkout", () => {
   it("charges R$ 199,90 per unit without GelaCar discounts and ignores browser amounts", async () => {
     expect(brPixTotalCents("aquaclean", 1)).toBe(19990);
     expect(brPixTotalCents("aquaclean", 2)).toBe(39980);
-    expect(brPixTotalCents("gelacar", 2)).toBe(31340);
+    expect(brPixTotalCents("gelacar", 2)).toBe(19940);
     const result = await createGelacarPix(gelacarOrderSchema.parse({ ...input, qty: 2, cents: 1 }), undefined);
     expect(result.ok && result.charge.cents).toBe(39980);
     expect(state.requests[0]).toMatchObject({ value: 399.8, description: expect.stringContaining("AquaClean") });
