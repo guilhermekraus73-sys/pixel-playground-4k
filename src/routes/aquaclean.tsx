@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Gift, Menu, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Gift, Menu, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Star, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { aquacleanFaq, aquacleanPhotos, aquacleanReviews, aquacleanSpecs, aquacleanStory, aquacleanVideo } from "@/lib/aquaclean-catalog";
+import { aquacleanFaq, aquacleanPhotos, aquacleanReviews, aquacleanSpecs, aquacleanStoreFaq, aquacleanStory, aquacleanVideo } from "@/lib/aquaclean-catalog";
 import { aquacleanPriceCents, aquacleanReferencePriceCents, gelacarMaxQuantity, formatBrl } from "@/lib/product-price";
 
 export const Route = createFileRoute("/aquaclean")({
@@ -57,7 +57,7 @@ function AquaCleanPage() {
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap gap-2 text-[10px] font-semibold"><span className="rounded-md border bg-muted px-2 py-1">🇧🇷 Envio para o Brasil</span><span className="flex items-center gap-1 rounded-md border bg-muted px-2 py-1"><Truck className="size-3" /> Aspirador portátil</span><span className="rounded-md border bg-muted px-2 py-1">Sem fios</span></div>
           <h1 className="text-[28px] font-bold leading-tight tracking-tight">AquaClean - Bivolt O Aspirador de Piscinas mais Prático do Brasil</h1>
-          <a href="#avaliacoes" className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4">Veja os relatos de uso do AquaClean</a>
+          <a href="#avaliacoes" className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4">Veja os depoimentos dos clientes da Loja Hiper</a>
           <p className="mt-6 text-sm leading-relaxed text-muted-foreground">Aspire folhas, areia e sujeiras do fundo da piscina com muito mais praticidade! Sem fios, sem mangueiras e sem precisar entrar na água.</p>
           <div className="mt-5 rounded-2xl bg-secondary p-4 text-center text-secondary-foreground shadow-lg">
             <span className="inline-block rounded-full bg-accent px-4 py-2 text-xs font-bold uppercase text-accent-foreground">☀️ Oferta de verão</span>
@@ -74,7 +74,7 @@ function AquaCleanPage() {
           <Accordion type="multiple" className="mt-6">
             <AccordionItem value="shipping"><AccordionTrigger>Informações do envio</AccordionTrigger><AccordionContent>Frete grátis. Entrega de 3 a 7 dias úteis, com acompanhamento do pedido.</AccordionContent></AccordionItem>
             <AccordionItem value="returns"><AccordionTrigger>Trocas e devoluções</AccordionTrigger><AccordionContent>Você tem até 7 dias após o recebimento para solicitar devolução, conforme o Código de Defesa do Consumidor.</AccordionContent></AccordionItem>
-            <AccordionItem value="specs"><AccordionTrigger>Ficha Técnica</AccordionTrigger><AccordionContent><table className="w-full text-xs"><tbody>{aquacleanSpecs.map(([key, value]) => <tr key={key} className="border-b"><th className="p-3 text-left font-semibold">{key}</th><td className="p-3">{value}</td></tr>)}</tbody></table><p className="mt-3 text-xs text-muted-foreground">*Autonomia e recarga variam conforme as condições de uso. Especificações da descrição do fabricante na referência.</p></AccordionContent></AccordionItem>
+            <AccordionItem value="specs"><AccordionTrigger>Ficha Técnica</AccordionTrigger><AccordionContent><table className="w-full text-xs"><tbody>{aquacleanSpecs.map(([key, value]) => <tr key={key} className="border-b"><th className="p-3 text-left font-semibold">{key}</th><td className="p-3">{value}</td></tr>)}</tbody></table><p className="mt-3 text-xs text-muted-foreground">*Autonomia e recarga variam conforme as condições de uso.</p></AccordionContent></AccordionItem>
           </Accordion>
         </div>
       </section>
@@ -86,11 +86,36 @@ function AquaCleanPage() {
         <div className="my-6 grid gap-3 sm:grid-cols-2">{["Aspirador portátil conduzido manualmente", "Escovação e aspiração do fundo", "Reservatório transparente", "Bateria e funcionamento sem fio", "Botão de ligar", "Acabamento branco e azul"].map((text) => <div key={text} className="flex items-center gap-3 rounded-xl border p-4 text-sm"><Check className="size-5 shrink-0 text-primary" />{text}</div>)}</div>
         <p className="text-center font-bold">AquaClean™: praticidade para limpar, mais tempo para aproveitar!</p>
       </section>
-      <section id="avaliacoes" className="mx-auto max-w-5xl scroll-mt-6 px-4 py-12"><h2 className="text-center text-3xl font-bold">Quem usou, conta como foi</h2><p className="mt-3 text-center text-sm text-muted-foreground">Relatos do AquaClean publicados na Carbox Brasil. Não são avaliações de compras na Loja Hiper.</p><div className="mt-8 grid gap-4 sm:grid-cols-2">{aquacleanReviews.map((review) => <article key={review.name} className="rounded-xl border p-5"><h3 className="font-bold">{review.name}</h3><p className="mt-3 text-sm leading-relaxed">{review.text}</p><a href="https://carboxbrasil.com/products/aquaclean2#bk-reviews-section" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-xs text-muted-foreground underline">Fonte: Carbox Brasil</a></article>)}</div></section>
+      <section id="avaliacoes" aria-labelledby="avaliacoes-title" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-12">
+        <h2 id="avaliacoes-title" className="text-center text-3xl font-bold">Quem usou, conta como foi</h2>
+        <p className="mt-3 text-center text-sm text-muted-foreground">Depoimentos de clientes da Loja Hiper.</p>
+        <div className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-3">
+          {aquacleanReviews.map((review) => <article key={review.name} aria-label={`Depoimento de ${review.name}`} className="mb-5 break-inside-avoid overflow-hidden rounded-xl border bg-background shadow-md">
+            {review.image && <img src={review.image} alt={`AquaClean em uso — foto enviada por ${review.name}`} width={340} height={405} loading="lazy" className="h-auto w-full object-contain" />}
+            <div className="p-5"><div aria-label="5 de 5 estrelas" className="mb-3 flex gap-1 text-accent">{[1, 2, 3, 4, 5].map((star) => <Star key={star} aria-hidden="true" className="size-4 fill-current" />)}</div><h3 className="font-semibold">{review.name}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{review.text}</p></div>
+          </article>)}
+        </div>
+      </section>
+      <section id="vantagens" className="mx-auto max-w-3xl scroll-mt-6 px-4 py-14">
+        <h2 className="text-center text-2xl font-bold sm:text-3xl">Por que escolher a <span className="text-primary">LOJA HIPER</span>?</h2>
+        <p className="mx-auto mt-3 max-w-lg text-center text-sm text-muted-foreground">Seu AquaClean com praticidade na compra, pagamento por Pix e informações claras sobre a entrega.</p>
+        <div className="mx-auto mt-8 max-w-xl overflow-hidden rounded-2xl border">
+          <table className="w-full text-sm"><caption className="sr-only">Vantagens da compra do AquaClean na Loja Hiper</caption><thead><tr><th scope="col" className="bg-muted p-4 text-left">Sua compra</th><th scope="col" className="bg-primary p-4 text-primary-foreground">Loja Hiper</th></tr></thead><tbody>
+            {[["Pagamento", "Pix com QR code e copia e cola"], ["Frete", "Grátis"], ["Entrega", "De 3 a 7 dias úteis"], ["Acompanhamento", "Código de rastreio após o envio"], ["Devolução", "Até 7 dias após o recebimento"]].map(([title, detail]) => <tr key={title} className="border-t"><th scope="row" className="bg-muted/50 p-4 text-left font-semibold">{title}</th><td className="bg-primary/5 p-4"><div className="flex items-center gap-2"><Check aria-hidden="true" className="size-4 shrink-0 text-primary" /><span>{detail}</span></div></td></tr>)}
+          </tbody></table>
+        </div>
+      </section>
       <section className="bg-muted px-4 py-12"><div className="mx-auto max-w-4xl"><h2 className="text-center text-3xl font-bold">Mais praticidade para sua rotina</h2><p className="mt-3 text-center text-muted-foreground">Conheça os detalhes que fazem a diferença na limpeza.</p><div className="mt-8 grid gap-5 sm:grid-cols-3">{[{ Icon: Truck, title: "Sem fios", text: "Liberdade para conduzir a limpeza." }, { Icon: ShieldCheck, title: "Reservatório transparente", text: "Acompanhe a sujeira recolhida." }, { Icon: RotateCcw, title: "Filtro removível", text: "Praticidade também após o uso." }].map(({ Icon, title, text }) => <div key={title} className="rounded-xl bg-background p-6 text-center"><Icon className="mx-auto mb-4 size-8 text-primary" /><h3 className="font-bold">{title}</h3><p className="mt-2 text-sm text-muted-foreground">{text}</p></div>)}</div></div></section>
       <section id="faq" className="mx-auto max-w-3xl px-4 py-14"><h2 className="mb-6 text-center text-3xl font-bold">Ficou alguma dúvida?</h2><Accordion type="single" collapsible>{aquacleanFaq.map(([question, answer], i) => <AccordionItem key={question} value={String(i)}><AccordionTrigger>{question}</AccordionTrigger><AccordionContent>{answer}</AccordionContent></AccordionItem>)}</Accordion></section>
+      <section id="duvidas-loja" className="mx-auto max-w-2xl px-4 pb-16">
+        <h2 className="mb-6 text-center text-2xl font-bold">Ficou alguma dúvida sobre a loja?</h2>
+        <div className="rounded-2xl bg-primary px-5 py-7 text-primary-foreground shadow-lg sm:px-8">
+          <h3 className="mb-5 text-center text-lg font-bold">Perguntas frequentes sobre a Loja Hiper</h3>
+          <Accordion type="single" collapsible>{aquacleanStoreFaq.map(([question, answer], i) => <AccordionItem key={question} value={String(i)} className="border-primary-foreground/25"><AccordionTrigger className="text-left text-sm [&_svg]:text-primary-foreground">{question}</AccordionTrigger><AccordionContent className="text-primary-foreground/90">{answer}</AccordionContent></AccordionItem>)}</Accordion>
+        </div>
+      </section>
     </main>
-    <footer className="border-t bg-muted px-4 py-10"><div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-3"><div><p className="text-xl font-extrabold">LOJA HIPER</p><p className="mt-3 text-sm text-muted-foreground">Ofertas que valem a pena.</p></div><div><h2 className="font-bold">Menu principal</h2><nav className="mt-4 grid gap-3 text-sm"><Link to="/">Início</Link><a href="#produto">AquaClean</a><a href="#avaliacoes">Relatos de uso</a></nav></div><div><h2 className="font-bold">Precisa de ajuda?</h2><nav className="mt-4 grid gap-3 text-sm"><a href="#faq">Perguntas frequentes</a><a href="#produto">Detalhes do produto</a></nav></div></div><p className="mt-10 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Loja Hiper</p></footer>
+    <footer className="border-t bg-muted px-4 py-10"><div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-3"><div><p className="text-xl font-extrabold">LOJA HIPER</p><p className="mt-3 text-sm text-muted-foreground">Ofertas que valem a pena.</p></div><div><h2 className="font-bold">Menu principal</h2><nav className="mt-4 grid gap-3 text-sm"><Link to="/">Início</Link><a href="#produto">AquaClean</a><a href="#vantagens">Por que escolher a Loja Hiper</a></nav></div><div><h2 className="font-bold">Precisa de ajuda?</h2><nav className="mt-4 grid gap-3 text-sm"><a href="#duvidas-loja">Dúvidas sobre a loja</a><a href="#faq">Perguntas sobre o AquaClean</a></nav></div></div><p className="mt-10 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Loja Hiper</p></footer>
     <Sheet open={cartOpen} onOpenChange={setCartOpen}><SheetContent className="theme-aquaclean w-[90%] sm:max-w-md"><SheetTitle>Seu carrinho</SheetTitle><SheetDescription>Confira os produtos adicionados.</SheetDescription>{cartQty > 0 ? <div className="mt-8"><div className="flex gap-4"><img src={aquacleanPhotos[0]} alt="AquaClean no carrinho" width={80} height={100} className="w-20 rounded-lg object-contain" /><div className="min-w-0"><p className="font-bold">AquaClean — Bivolt</p><p className="mt-2 text-primary">{formatBrl(aquacleanPriceCents)}</p><div className="mt-3 flex items-center gap-3"><Button variant="outline" size="icon" aria-label="Diminuir quantidade" onClick={() => setCartQty((q) => Math.max(0, q - 1))}><Minus className="size-4" /></Button><span aria-live="polite" data-testid="cart-quantity">{cartQty}</span><Button variant="outline" size="icon" aria-label="Aumentar quantidade" onClick={() => setCartQty((q) => Math.min(gelacarMaxQuantity, q + 1))}><Plus className="size-4" /></Button></div></div></div><div className="my-6 flex justify-between border-t pt-5 font-bold"><span>Total</span><span>{formatBrl(aquacleanPriceCents * cartQty)}</span></div><Button asChild className="w-full rounded-full"><Link to="/checkout" search={{ product: "aquaclean", qty: cartQty }}>Continuar compra</Link></Button></div> : <p className="mt-8">Seu carrinho está vazio.</p>}</SheetContent></Sheet>
 
   </div>;

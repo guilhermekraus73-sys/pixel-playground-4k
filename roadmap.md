@@ -4,6 +4,8 @@
 - [x] Put the EU flag on the euro bank-transfer payment option and its confirmation.
 
 # AquaClean /aquaclean
+- [x] Add the owner-confirmed Loja Hiper testimonials with supplied photos; remove external store mentions and add store advantages/FAQ.
+- [x] Verify 10 testimonials, 4 photos, store FAQ and desktop/mobile presentation; isolate external marketing scripts for the visual checks.
 - [x] Import reference gallery, product video and description images; recreate the page at /aquaclean.
 - [x] Verify gallery, cart quantities/totals, payment-not-ready notice, accordions and desktop/mobile layout with external marketing scripts isolated.
 - [x] Connect AquaClean to WiinPay Pix at R$ 199,90 per unit, preserving its identity in checkout and Utmify.
