@@ -213,6 +213,15 @@
 }
 
 .theme-gelacar {
+  --vehicle-branco: #fafafa;
+  --vehicle-preto: #171b1e;
+  --vehicle-prata: #b9bec5;
+  --vehicle-cinza: #747d88;
+  --vehicle-azul: #2c5794;
+  --vehicle-vermelho: #b72429;
+  --vehicle-verde: #2f7b51;
+  --vehicle-bege: #cbbbA3;
+  --vehicle-marrom: #744b36;
   --background: oklch(1 0 0);
   --foreground: oklch(0.2 0.02 262);
   --card: oklch(1 0 0);

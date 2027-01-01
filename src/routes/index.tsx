@@ -30,16 +30,12 @@ const offers = [
   { qty: 1, label: "1 GelaCar", tag: "" },
   { qty: 2, label: "2 GelaCar", tag: "Mais vendido" },
 ] as const;
-const customFields = [
-  { key: "ano", label: "Ano", placeholder: "ex.: 2023", max: 4 },
-  { key: "cor", label: "Cor", placeholder: "ex.: Branco", max: 20 },
-] as const;
 const emptyCustom: GelacarCustomization = { lado: "", tipo: "", marca: "", modelo: "", ano: "", cor: "", placa: "" };
 
 function Choice({ label, selected, onSelect }: { label: string; selected: boolean; onSelect: () => void }) {
   return (
     <button type="button" aria-pressed={selected} onClick={onSelect}
-      className={`rounded-lg border px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? "border-primary bg-accent font-bold text-primary ring-1 ring-primary" : "border-border bg-background hover:border-primary/50"}`}>
+      className={`min-h-12 rounded-lg border px-2 py-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${selected ? "border-secondary bg-secondary/10 text-secondary" : "border-border bg-background text-primary hover:border-secondary/50"}`}>
       {label}
     </button>
   );
@@ -110,19 +106,12 @@ function GelacarPage() {
               </div>
 
               <p className="mt-4 text-sm font-bold text-primary">Qual o tipo?</p>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-2 grid grid-cols-3 gap-2">
                 {gelacarTypes.map((t) => <Choice key={t} label={t} selected={custom.tipo === t} onSelect={() => set("tipo", t)} />)}
               </div>
 
-              <GelacarCarPicker type={custom.tipo} brand={custom.marca} model={custom.modelo} onChange={set} />
+              <GelacarCarPicker type={custom.tipo} brand={custom.marca} model={custom.modelo} year={custom.ano} color={custom.cor} onChange={set} />
               <div className="mt-2 grid grid-cols-2 gap-3">
-                {customFields.map((f) => (
-                  <div key={f.key} className="space-y-1">
-                    <Label htmlFor={`gc-${f.key}`}>{f.label}</Label>
-                    <Input id={`gc-${f.key}`} value={custom[f.key]} maxLength={f.max} placeholder={f.placeholder} inputMode={f.key === "ano" ? "numeric" : "text"}
-                      onChange={(e) => set(f.key, f.key === "ano" ? e.target.value.replace(/\D/g, "") : e.target.value)} />
-                  </div>
-                ))}
                 <div className="col-span-2 space-y-1">
                   <Label htmlFor="gc-placa">Nome na placa</Label>
                   <Input id="gc-placa" value={custom.placa} maxLength={10} placeholder="ex.: MARCELO" className="uppercase" onChange={(e) => set("placa", e.target.value.toUpperCase())} />

@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { gelacarBrands, gelacarModels } from "@/lib/gelacar-cars";
+import { gelacarBrands, gelacarColors, gelacarModels, gelacarYears } from "@/lib/gelacar-cars";
 
 function CarSelect({ label, value, options, disabled, placeholder, onChange }: {
   label: string; value: string; options: string[]; disabled: boolean; placeholder: string; onChange: (value: string) => void;
@@ -43,12 +43,12 @@ function CarSelect({ label, value, options, disabled, placeholder, onChange }: {
   );
 }
 
-export function GelacarCarPicker({ type, brand, model, onChange }: {
-  type: string; brand: string; model: string; onChange: (key: "marca" | "modelo", value: string) => void;
+export function GelacarCarPicker({ type, brand, model, year, color, onChange }: {
+  type: string; brand: string; model: string; year: string; color: string; onChange: (key: "marca" | "modelo" | "ano" | "cor", value: string) => void;
 }) {
   const [manual, setManual] = useState(false);
   return (
-    <div className="mt-4">
+    <div className="mt-5 border-t border-border pt-4">
       <p className="text-sm font-bold text-primary">Encontre seu carro</p>
       <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {manual ? <>
@@ -58,6 +58,20 @@ export function GelacarCarPicker({ type, brand, model, onChange }: {
           <CarSelect label="Marca" value={brand} options={gelacarBrands(type)} disabled={!type} placeholder={type ? "Selecione ou busque sua marca" : "Escolha o tipo primeiro"} onChange={(value) => onChange("marca", value)} />
           <CarSelect label="Modelo" value={model} options={gelacarModels(type, brand)} disabled={!brand} placeholder={brand ? "Selecione ou busque seu modelo" : "Escolha a marca primeiro"} onChange={(value) => onChange("modelo", value)} />
         </>}
+        {manual ? <div className="space-y-2"><Label htmlFor="gc-ano">Ano</Label><Input id="gc-ano" value={year} maxLength={4} inputMode="numeric" placeholder="ex.: 2023" onChange={(e) => onChange("ano", e.target.value.replace(/\D/g, ""))} /></div>
+          : <CarSelect label="Ano" value={year} options={gelacarYears()} disabled={!model} placeholder={model ? "Selecione o ano" : "Escolha o modelo primeiro"} onChange={(value) => onChange("ano", value)} />}
+      </div>
+      <div className="mt-5 border-t border-border pt-4">
+        <p className="text-sm font-bold text-primary">Qual a cor do seu carro?</p>
+        <div role="group" aria-label="Cor do carro" className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-3 xl:grid-cols-5">
+          {gelacarColors.map((option) => (
+            <button key={option} type="button" aria-pressed={color === option} onClick={() => onChange("cor", option)}
+              className={`flex min-w-0 items-center gap-2 rounded-lg border px-2 py-3 text-xs font-medium text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${color === option ? "border-secondary bg-secondary/10 ring-1 ring-secondary" : "border-border bg-background hover:border-secondary/50"}`}>
+              <span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-border" style={{ backgroundColor: `var(--vehicle-${option.toLowerCase()})` }} />
+              <span>{option}</span>
+            </button>
+          ))}
+        </div>
       </div>
       <button type="button" className="mt-3 text-left text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
         onClick={() => { onChange("marca", ""); onChange("modelo", ""); setManual((value) => !value); }}>

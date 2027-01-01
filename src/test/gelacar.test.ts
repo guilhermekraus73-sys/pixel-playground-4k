@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { formatBrl, gelacarDiscountPercent, gelacarPixDiscountCents, gelacarPixTotalCents, gelacarQuantity, gelacarSubtotalCents } from "@/lib/product-price";
 import { isValidCpf, maskCep, maskCpf, maskPhone } from "@/lib/br-forms";
-import { gelacarBrands, gelacarModels, updateGelacarCar } from "@/lib/gelacar-cars";
+import { gelacarBrands, gelacarModels, gelacarYears, updateGelacarCar } from "@/lib/gelacar-cars";
 import type { GelacarCustomization } from "@/lib/product-price";
 
 describe("GelaCar car selection", () => {
+  it("offers years from the current year down to 1990", () => {
+    const years = gelacarYears(2027);
+    expect(years[0]).toBe("2027");
+    expect(years.at(-1)).toBe("1990");
+    expect(years).toHaveLength(38);
+    expect(years).not.toContain("2028");
+  });
   const selected: GelacarCustomization = { lado: "Frente", tipo: "SUV", marca: "BYD", modelo: "Atto 3", ano: "2023", cor: "Branco", placa: "JOAO" };
   it("offers the reference brands and their own models", () => {
     expect(gelacarBrands("SUV")).toContain("BYD");

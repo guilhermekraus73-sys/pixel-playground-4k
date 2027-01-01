@@ -56,6 +56,7 @@
 - [x] Add GameStation card checkout alongside pre-selected SPEI using the owner's three per-version Shopify links; verify each destination without creating charges.
 
 # GelaCar at /
+- [x] Replace typed year and color with a searchable year list and nine color swatches; match mobile personalization layout.
 - [x] Compare all 1,093 car entries with the current reference catalog and match the model list ordering.
 - [x] Add searchable brand and model lists from the reference, with manual fallback and verify selection reaches checkout.
 - [x] Recreate the reference GelaCar page at / in BRL with imported photos and video; Game Retrô Ultra moved to /retro.
