@@ -56,6 +56,7 @@
 - [x] Add GameStation card checkout alongside pre-selected SPEI using the owner's three per-version Shopify links; verify each destination without creating charges.
 
 # GelaCar at /
+- [x] Add searchable brand and model lists from the reference, with manual fallback and verify selection reaches checkout.
 - [x] Recreate the reference GelaCar page at / in BRL with imported photos and video; Game Retrô Ultra moved to /retro.
 - [x] Build the three-step /checkout (dados, entrega, pagamento) with Pix only.
 - [ ] Connect the Pix payment at the last checkout step — owner will integrate it himself.

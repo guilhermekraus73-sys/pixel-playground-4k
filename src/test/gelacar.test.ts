@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { formatBrl, gelacarDiscountPercent, gelacarPixDiscountCents, gelacarPixTotalCents, gelacarQuantity, gelacarSubtotalCents } from "@/lib/product-price";
 import { isValidCpf, maskCep, maskCpf, maskPhone } from "@/lib/br-forms";
+import { gelacarBrands, gelacarModels, updateGelacarCar } from "@/lib/gelacar-cars";
+import type { GelacarCustomization } from "@/lib/product-price";
+
+describe("GelaCar car selection", () => {
+  const selected: GelacarCustomization = { lado: "Frente", tipo: "SUV", marca: "BYD", modelo: "Atto 3", ano: "2023", cor: "Branco", placa: "JOAO" };
+  it("offers the reference brands and their own models", () => {
+    expect(gelacarBrands("SUV")).toContain("BYD");
+    expect(gelacarModels("SUV", "BYD")).toContain("Atto 3");
+    expect(gelacarModels("SUV", "BMW")).toContain("iX1");
+    expect(gelacarModels("SUV", "BYD")).not.toContain("iX1");
+    expect(gelacarModels("Picape", "Toyota")).toContain("Hilux");
+  });
+  it("clears the old model when choosing another brand", () => {
+    expect(updateGelacarCar(selected, "marca", "BMW")).toEqual({ ...selected, marca: "BMW", modelo: "" });
+  });
+  it("clears brand and model when choosing another car type", () => {
+    expect(updateGelacarCar(selected, "tipo", "Picape")).toEqual({ ...selected, tipo: "Picape", marca: "", modelo: "" });
+    expect(updateGelacarCar(selected, "tipo", "SUV")).toEqual(selected);
+  });
+});
 
 describe("GelaCar prices", () => {
   it("charges R$ 293,10 for one and R$ 527,58 for two", () => {

@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { StoreFooter, StoreHeader } from "@/components/gelacar-shell";
+import { GelacarCarPicker } from "@/components/gelacar-car-picker";
+import { updateGelacarCar } from "@/lib/gelacar-cars";
 import { gelacarCompare, gelacarFaq, gelacarPhotos, gelacarReviewSource, gelacarReviews, gelacarSides, gelacarSpecs, gelacarStory, gelacarTypes } from "@/lib/gelacar-catalog";
 import { formatBrl, gelacarCheckoutUrl, gelacarDiscountPercent, gelacarOriginalCents, gelacarPixDiscountPercent, gelacarSubtotalCents, type GelacarCustomization } from "@/lib/product-price";
 
@@ -29,8 +31,6 @@ const offers = [
   { qty: 2, label: "2 GelaCar", tag: "Mais vendido" },
 ] as const;
 const customFields = [
-  { key: "marca", label: "Marca", placeholder: "ex.: Toyota", max: 30 },
-  { key: "modelo", label: "Modelo", placeholder: "ex.: Hilux", max: 30 },
   { key: "ano", label: "Ano", placeholder: "ex.: 2023", max: 4 },
   { key: "cor", label: "Cor", placeholder: "ex.: Branco", max: 20 },
 ] as const;
@@ -52,7 +52,7 @@ function GelacarPage() {
   const [error, setError] = useState(false);
   const customRef = useRef<HTMLDivElement>(null);
   const active = gelacarPhotos[photo] ?? gelacarPhotos[0];
-  const set = (key: keyof GelacarCustomization, value: string) => { setError(false); setCustom((c) => ({ ...c, [key]: value })); };
+  const set = (key: keyof GelacarCustomization, value: string) => { setError(false); setCustom((c) => updateGelacarCar(c, key, value)); };
   const move = (step: number) => setPhoto((p) => (p + step + gelacarPhotos.length) % gelacarPhotos.length);
   const savings = gelacarOriginalCents(qty) - gelacarSubtotalCents(qty);
 
@@ -114,7 +114,7 @@ function GelacarPage() {
                 {gelacarTypes.map((t) => <Choice key={t} label={t} selected={custom.tipo === t} onSelect={() => set("tipo", t)} />)}
               </div>
 
-              <p className="mt-4 text-sm font-bold text-primary">Qual é o seu carro?</p>
+              <GelacarCarPicker type={custom.tipo} brand={custom.marca} model={custom.modelo} onChange={set} />
               <div className="mt-2 grid grid-cols-2 gap-3">
                 {customFields.map((f) => (
                   <div key={f.key} className="space-y-1">
