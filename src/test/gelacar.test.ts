@@ -16,6 +16,11 @@ describe("GelaCar car selection", () => {
   it("clears the old model when choosing another brand", () => {
     expect(updateGelacarCar(selected, "marca", "BMW")).toEqual({ ...selected, marca: "BMW", modelo: "" });
   });
+  it("lists the BMW SUV models in the same order as the reference picker", () => {
+    expect(gelacarModels("SUV", "BMW")).toEqual([
+      "iX", "iX1", "iX3", "X1", "X1 antiga", "X1 nova", "X2", "X3", "X3 antiga", "X3 nova", "X4", "X5", "X6", "X7",
+    ]);
+  });
   it("clears brand and model when choosing another car type", () => {
     expect(updateGelacarCar(selected, "tipo", "Picape")).toEqual({ ...selected, tipo: "Picape", marca: "", modelo: "" });
     expect(updateGelacarCar(selected, "tipo", "SUV")).toEqual(selected);

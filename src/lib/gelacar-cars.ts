@@ -7,7 +7,7 @@ export function gelacarBrands(type: string) {
   return Object.keys(cars[type] ?? {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 export function gelacarModels(type: string, brand: string) {
-  return cars[type]?.[brand] ?? [];
+  return [...(cars[type]?.[brand] ?? [])].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
 }
 export function updateGelacarCar(custom: GelacarCustomization, key: keyof GelacarCustomization, value: string): GelacarCustomization {
   if (custom[key] === value) return custom;
