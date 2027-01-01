@@ -27,4 +27,10 @@ describe("App routing", () => {
 
     expect(router.matchRoutes("/projetor3").at(-1)?.routeId).toBe("/projetor3");
   });
+
+  it("keeps AquaClean at /aquaclean without replacing the home offer", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/aquaclean").at(-1)?.routeId).toBe("/aquaclean");
+    expect(router.matchRoutes("/").at(-1)?.routeId).toBe("/");
+  });
 });

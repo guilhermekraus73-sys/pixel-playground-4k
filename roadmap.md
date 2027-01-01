@@ -3,6 +3,11 @@
 - [x] Verify both languages in the browser and with copy tests.
 - [x] Put the EU flag on the euro bank-transfer payment option and its confirmation.
 
+# AquaClean /aquaclean
+- [x] Import reference gallery, product video and description images; recreate the page at /aquaclean.
+- [x] Verify gallery, cart quantities/totals, payment-not-ready notice, accordions and desktop/mobile layout with external marketing scripts isolated.
+- [ ] Connect purchase destination — waiting for the owner's checkout choice and confirmation of the reference price.
+
 # Mobile payment presentation
 - [x] Center payment options and generated instructions for all products using /local.
 - [x] Verify mobile OXXO/SPEI instructions for both products and preserve the EUR checkout with simulated payment responses (no real charges).

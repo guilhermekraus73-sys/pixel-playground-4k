@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AquacleanRouteImport } from './routes/aquaclean'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as LocalRouteImport } from './routes/local'
@@ -25,6 +26,11 @@ import { Route as ApiPublicXpagWebhookRouteImport } from './routes/api/public/xp
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AquacleanRoute = AquacleanRouteImport.update({
+  id: '/aquaclean',
+  path: '/aquaclean',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -85,6 +91,7 @@ const ApiPublicXpagWebhookRoute = ApiPublicXpagWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aquaclean': typeof AquacleanRoute
   '/checkout': typeof CheckoutRoute
   '/game': typeof GameRoute
   '/local': typeof LocalRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aquaclean': typeof AquacleanRoute
   '/checkout': typeof CheckoutRoute
   '/game': typeof GameRoute
   '/local': typeof LocalRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aquaclean': typeof AquacleanRoute
   '/checkout': typeof CheckoutRoute
   '/game': typeof GameRoute
   '/local': typeof LocalRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aquaclean'
     | '/checkout'
     | '/game'
     | '/local'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/aquaclean'
     | '/checkout'
     | '/game'
     | '/local'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/aquaclean'
     | '/checkout'
     | '/game'
     | '/local'
@@ -173,6 +185,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AquacleanRoute: typeof AquacleanRoute
   CheckoutRoute: typeof CheckoutRoute
   GameRoute: typeof GameRoute
   LocalRoute: typeof LocalRoute
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aquaclean': {
+      id: '/aquaclean'
+      path: '/aquaclean'
+      fullPath: '/aquaclean'
+      preLoaderRoute: typeof AquacleanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -277,6 +297,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AquacleanRoute: AquacleanRoute,
   CheckoutRoute: CheckoutRoute,
   GameRoute: GameRoute,
   LocalRoute: LocalRoute,
