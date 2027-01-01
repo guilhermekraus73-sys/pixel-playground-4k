@@ -35,21 +35,22 @@ describe("GelaCar car selection", () => {
 });
 
 describe("GelaCar prices", () => {
-  it("charges R$ 293,10 for one and R$ 527,58 for two", () => {
-    expect(formatBrl(gelacarSubtotalCents(1))).toBe("R$ 293,10");
-    expect(formatBrl(gelacarSubtotalCents(2))).toBe("R$ 527,58");
+  it("charges R$ 199,90 for one and R$ 329,90 for two", () => {
+    expect(formatBrl(gelacarSubtotalCents(1))).toBe("R$ 199,90");
+    expect(formatBrl(gelacarSubtotalCents(2))).toBe("R$ 329,90");
   });
   it("charges every pair at the pair price and an odd unit at the single price", () => {
-    expect(gelacarSubtotalCents(3)).toBe(52758 + 29310);
-    expect(gelacarSubtotalCents(4)).toBe(2 * 52758);
+    expect(gelacarSubtotalCents(3)).toBe(32990 + 19990);
+    expect(gelacarSubtotalCents(4)).toBe(2 * 32990);
   });
-  it("gives 5% off with Pix: R$ 14,66 off and R$ 278,44 for one unit", () => {
-    expect(formatBrl(gelacarPixDiscountCents(1))).toBe("R$ 14,66");
-    expect(formatBrl(gelacarPixTotalCents(1))).toBe("R$ 278,44");
+  it("gives 5% off with Pix on both new bundle prices", () => {
+    expect(formatBrl(gelacarPixDiscountCents(1))).toBe("R$ 10,00");
+    expect(formatBrl(gelacarPixTotalCents(1))).toBe("R$ 189,90");
+    expect(formatBrl(gelacarPixTotalCents(2))).toBe("R$ 313,40");
   });
-  it("shows 41% and 47% off on the offer cards", () => {
-    expect(gelacarDiscountPercent(1)).toBe(41);
-    expect(gelacarDiscountPercent(2)).toBe(47);
+  it("updates the offer discounts for the new prices", () => {
+    expect(gelacarDiscountPercent(1)).toBe(60);
+    expect(gelacarDiscountPercent(2)).toBe(67);
   });
   it("keeps the quantity between 1 and 10", () => {
     expect(gelacarQuantity(0)).toBe(1);
