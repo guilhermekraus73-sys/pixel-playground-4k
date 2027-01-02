@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { aquacleanFaq, aquacleanPhotos, aquacleanReviews, aquacleanSpecs, aquacleanStoreFaq, aquacleanStory, aquacleanVideo } from "@/lib/aquaclean-catalog";
-import { aquacleanPriceCents, aquacleanReferencePriceCents, gelacarMaxQuantity, formatBrl } from "@/lib/product-price";
+import { aquacleanDiscountPercent, aquacleanPriceCents, aquacleanReferencePriceCents, gelacarMaxQuantity, formatBrl } from "@/lib/product-price";
 
 export const Route = createFileRoute("/aquaclean")({
   head: () => ({
@@ -67,7 +67,7 @@ function AquaCleanPage() {
             <div className="rounded-xl bg-background p-3 text-sm font-bold text-foreground">🚚 Praticidade para cuidar da sua piscina</div>
             <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] font-bold"><div className="rounded-lg bg-foreground/15 p-3">🔋<br />Bateria recarregável</div><div className="rounded-lg bg-foreground/15 p-3">💧<br />Uso sem mangueiras</div><div className="rounded-lg bg-foreground/15 p-3">🔄<br />Troca em 7 dias</div></div>
           </div>
-          <div className="mt-6"><div className="flex items-center gap-2 text-sm text-muted-foreground"><span className="line-through">{formatBrl(aquacleanReferencePriceCents)}</span><span className="rounded-full bg-secondary px-2 text-[10px] font-bold text-secondary-foreground">-50%</span></div><p className="text-[32px] font-bold leading-tight text-primary">{formatBrl(aquacleanPriceCents)}</p></div>
+          <div className="mt-6"><div className="flex items-center gap-2 text-sm text-muted-foreground"><span className="line-through">{formatBrl(aquacleanReferencePriceCents)}</span><span className="rounded-full bg-secondary px-2 text-[10px] font-bold text-secondary-foreground">-{aquacleanDiscountPercent}%</span></div><p className="text-[32px] font-bold leading-tight text-primary">{formatBrl(aquacleanPriceCents)}</p></div>
           <Button asChild className="mt-4 h-12 w-full rounded-full text-base font-bold shadow-md"><Link to="/checkout" search={{ product: "aquaclean", qty: 1 }}>Comprar agora</Link></Button>
           <Button variant="outline" className="mt-2 h-12 w-full rounded-full border-primary text-base font-bold text-primary hover:bg-primary/5" onClick={() => { setCartQty((q) => Math.min(gelacarMaxQuantity, q + 1)); setCartOpen(true); }}>Adicionar ao carrinho</Button>
           <div className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4" /> Seus dados protegidos</div>

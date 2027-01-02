@@ -21,7 +21,7 @@ import { createGelacarPix, handleGelacarNotice } from "@/lib/gelacar-order.serve
 const input = { product: "aquaclean", qty: 1, nome: "Teste AquaClean", email: "teste@example.com", cpf: "52998224725", celular: "11988887777", cep: "01310100", endereco: "Avenida Paulista", numero: "100", complemento: "", bairro: "Bela Vista", cidade: "São Paulo", uf: "SP", custom: {}, tracking: { utm_campaign: "aquaclean-campaign" } };
 describe("AquaClean WiinPay checkout", () => {
   beforeEach(() => {
-    state.orders.clear(); state.requests = []; state.paid = false; state.total = 199.9; state.rejectReport = false;
+    state.orders.clear(); state.requests = []; state.paid = false; state.total = 139.9; state.rejectReport = false;
     vi.stubEnv("WIINPAY_API_KEY", "test-key"); vi.stubEnv("UTMIFY_API_TOKEN", "test-token");
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
       const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {};
@@ -31,15 +31,15 @@ describe("AquaClean WiinPay checkout", () => {
     }));
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
-  it("charges R$ 199,90 per unit without GelaCar discounts and ignores browser amounts", async () => {
-    expect(brPixTotalCents("aquaclean", 1)).toBe(19990);
-    expect(brPixTotalCents("aquaclean", 2)).toBe(39980);
+  it("charges R$ 139,90 per unit without GelaCar discounts and ignores browser amounts", async () => {
+    expect(brPixTotalCents("aquaclean", 1)).toBe(13990);
+    expect(brPixTotalCents("aquaclean", 2)).toBe(27980);
     expect(brPixTotalCents("gelacar", 2)).toBe(19940);
     const result = await createGelacarPix(gelacarOrderSchema.parse({ ...input, qty: 2, cents: 1 }), undefined);
-    expect(result.ok && result.charge.cents).toBe(39980);
-    expect(state.requests[0]).toMatchObject({ value: 399.8, description: expect.stringContaining("AquaClean") });
+    expect(result.ok && result.charge.cents).toBe(27980);
+    expect(state.requests[0]).toMatchObject({ value: 279.8, description: expect.stringContaining("AquaClean") });
     expect(state.requests[0]?.["webhook_url"]).toContain("?o=AQUA-");
-    expect(state.requests[1]).toMatchObject({ status: "waiting_payment", products: [{ id: "aquaclean", name: "AquaClean — Bivolt", quantity: 2, priceInCents: 19990 }], commission: { totalPriceInCents: 39980, currency: "BRL" }, trackingParameters: { utm_campaign: "aquaclean-campaign" } });
+    expect(state.requests[1]).toMatchObject({ status: "waiting_payment", products: [{ id: "aquaclean", name: "AquaClean — Bivolt", quantity: 2, priceInCents: 13990 }], commission: { totalPriceInCents: 27980, currency: "BRL" }, trackingParameters: { utm_campaign: "aquaclean-campaign" } });
   });
   it("confirms only a provider-verified payment and reports it once", async () => {
     const result = await createGelacarPix(gelacarOrderSchema.parse(input), undefined);
@@ -47,7 +47,7 @@ describe("AquaClean WiinPay checkout", () => {
     expect(await handleGelacarNotice(result.charge.orderId, true, [])).toBe(503);
     state.paid = true; state.total = 1;
     expect(await handleGelacarNotice(result.charge.orderId, true, [])).toBe(503);
-    state.total = 199.9;
+    state.total = 139.9;
     expect(await handleGelacarNotice(result.charge.orderId, true, [])).toBe(200);
     expect(await handleGelacarNotice(result.charge.orderId, true, [])).toBe(200);
     expect(state.requests.filter((r) => r["status"] === "paid")).toHaveLength(1);

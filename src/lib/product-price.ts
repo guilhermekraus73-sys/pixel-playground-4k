@@ -154,8 +154,9 @@ export function formatBrl(cents: number) {
   return `R$ ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${decimals}`;
 }
 // AquaClean (/aquaclean) — BRL, Pix through WiinPay, without GelaCar bundle discounts.
-export const aquacleanPriceCents = 19990;
+export const aquacleanPriceCents = 13990;
 export const aquacleanReferencePriceCents = 39990;
+export const aquacleanDiscountPercent = Math.round(((aquacleanReferencePriceCents - aquacleanPriceCents) / aquacleanReferencePriceCents) * 100);
 export type BrPixProduct = "gelacar" | "aquaclean";
 export function brPixSubtotalCents(product: BrPixProduct, quantity: number) {
   return product === "aquaclean" ? aquacleanPriceCents * gelacarQuantity(quantity) : gelacarSubtotalCents(quantity);
